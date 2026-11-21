@@ -1,0 +1,4 @@
+pnpm-lock.yaml
+dist
+# Hand-written prose; keep authored line wrapping.
+*.md

@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependencies allowed to run install scripts. pnpm fails the install on unlisted ones.
+allowBuilds:
+  esbuild: true # downloads its platform binary; Vite needs it
+  '@vaadin/vaadin-usage-statistics': false # telemetry pulled in by ArcGIS components
+
+# Versions shared across workspace packages. Reference them as "catalog:" in package.json.
+# TypeScript stays on 5.x because typescript-eslint supports TypeScript < 6.1 only.
+catalog:
+  typescript: ^5.9.3
