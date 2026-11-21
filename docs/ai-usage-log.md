@@ -45,7 +45,10 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   agent instruction files.
 - **Output kept:** `docs/architecture.md`, `docs/backlog.md`, `.github/ISSUE_TEMPLATE/*`,
   `.github/pull_request_template.md`, `scripts/github-bootstrap.sh`, `CLAUDE.md`,
-  `AGENTS.md`, this log.
+  `AGENTS.md`, this log, `.github/dependabot.yml`.
+- **Dependabot config:** I supplied GitHub's starter template and asked for a daily
+  interval. The AI filled in the blank `package-ecosystem` as `npm`, which also covers
+  pnpm via `pnpm-lock.yaml`. It left out a `github-actions` entry until CI exists (#3).
 - **Accepted:**
   - Node + TypeScript (Fastify) backend in a pnpm monorepo, with a shared Zod
     `Configuration` schema package, so types, validation and OpenAPI come from one source
