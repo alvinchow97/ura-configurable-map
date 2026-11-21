@@ -7,3 +7,8 @@ updates:
     directory: "/" # workspace root; still correct after the monorepo restructure (#1)
     schedule:
       interval: "daily"
+
+  - package-ecosystem: "github-actions" # keeps the SHA-pinned actions in .github/workflows current
+    directory: "/"
+    schedule:
+      interval: "daily"
