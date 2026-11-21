@@ -218,8 +218,8 @@ importers:
         specifier: ^5.1.27
         version: 5.1.27
       '@arcgis/map-components':
-        specifier: ^5.1.15
-        version: 5.1.15(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
+        specifier: ^5.1.27
+        version: 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
       '@arcgis/map-components-react':
         specifier: ^5.1.15
         version: 5.1.15(@arcgis/core@5.1.27)(@types/react@19.2.18)(react@19.2.8)
@@ -274,12 +274,27 @@ packages:
       '@arcgis/core': ^5.1.0
       '@esri/calcite-components': ^5.1.1
 
+  '@arcgis/common-components@5.1.27':
+    resolution: {integrity: sha512-nOsim0f4ykvx73zaBLXZon5NXDAStrj2HaHC4aPXOInzBlZpJOKkZCgrOKChTFecte4aTbomAqHHlUM8mn+4Yg==}
+    peerDependencies:
+      '@arcgis/core': ^5.1.0
+      '@esri/calcite-components': ^5.1.1
+
   '@arcgis/core@5.1.27':
     resolution: {integrity: sha512-zW6FMy3Jg88b6+2gxnEv5N8sm7iYiNkmfqPaQMNgTE6A55p6o0KSWFxBM6M/TEfATD5DiHRb5nUylzElwV+Qfg==}
 
   '@arcgis/lumina@5.1.15':
     resolution: {integrity: sha512-2chuQrJWzrGYBqt71/7rnYKt2yCPlqlp/AaTPoxBMsXkmz6KSS2iFjkV7hGX1a4PKECT68II52gp7EF/y2YduA==}
     deprecated: This version is no longer supported. Upgrade to @latest
+    peerDependencies:
+      '@lit/context': ^1.1.6
+      lit: ^3.3.0
+    peerDependenciesMeta:
+      '@lit/context':
+        optional: true
+
+  '@arcgis/lumina@5.1.27':
+    resolution: {integrity: sha512-MLQQ91rwGnngRYU5bcVwnTrmb5xIzVG4MyH2cAYHT0lKyBPzkKA230vXzC8to9R1ikbkp6csutz57i/sFISlhA==}
     peerDependencies:
       '@lit/context': ^1.1.6
       lit: ^3.3.0
@@ -301,9 +316,18 @@ packages:
       '@arcgis/core': ^5.1.0
       '@esri/calcite-components': ^5.1.1
 
+  '@arcgis/map-components@5.1.27':
+    resolution: {integrity: sha512-LKC++IPtvMZDGD4CjXtFY3DNQdZZSQIyJtF3dgvA3bOQPFTXcWJHYjNMtax1LCMn58XmbF1hphnaOjKcV0g8eQ==}
+    peerDependencies:
+      '@arcgis/core': ^5.1.0
+      '@esri/calcite-components': ^5.1.1
+
   '@arcgis/toolkit@5.1.15':
     resolution: {integrity: sha512-fTtSy6j+q0c38mJfDPWfUdLnyxf6X292uRX3nyRkRM2Xzf1IncVCwSReWyhRmCceufyXyb9zFnWG7H4yh7ST/w==}
     deprecated: This version is no longer supported. Upgrade to @latest
+
+  '@arcgis/toolkit@5.1.27':
+    resolution: {integrity: sha512-jhVQqUP9koMUgd/JWuvPzOyPrWmeAtBNJVacXzvT8KldvF2ksqZMA79VLxbE2jLV+QdqP3fk7ttnKIP4QYk7vA==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -2041,6 +2065,19 @@ snapshots:
     transitivePeerDependencies:
       - '@lit/context'
 
+  '@arcgis/common-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+    dependencies:
+      '@arcgis/core': 5.1.27
+      '@arcgis/lumina': 5.1.27(lit@3.3.3)
+      '@arcgis/toolkit': 5.1.27
+      '@esri/arcgis-html-sanitizer': 4.1.0
+      '@esri/calcite-components': 5.1.2
+      '@lit/task': 1.0.3
+      lit: 3.3.3
+      tslib: 2.8.1
+    transitivePeerDependencies:
+      - '@lit/context'
+
   '@arcgis/core@5.1.27':
     dependencies:
       '@amcharts/amcharts5': 5.18.0
@@ -2058,6 +2095,13 @@ snapshots:
   '@arcgis/lumina@5.1.15(lit@3.3.3)':
     dependencies:
       '@arcgis/toolkit': 5.1.15
+      csstype: 3.2.3
+      lit: 3.3.3
+      tslib: 2.8.1
+
+  '@arcgis/lumina@5.1.27(lit@3.3.3)':
+    dependencies:
+      '@arcgis/toolkit': 5.1.27
       csstype: 3.2.3
       lit: 3.3.3
       tslib: 2.8.1
@@ -2090,7 +2134,25 @@ snapshots:
     transitivePeerDependencies:
       - '@lit/context'
 
+  '@arcgis/map-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+    dependencies:
+      '@amcharts/amcharts5': 5.18.0
+      '@arcgis/common-components': 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
+      '@arcgis/core': 5.1.27
+      '@arcgis/lumina': 5.1.27(lit@3.3.3)
+      '@arcgis/toolkit': 5.1.27
+      '@esri/calcite-components': 5.1.2
+      lit: 3.3.3
+      lodash-es: 4.18.1
+      tslib: 2.8.1
+    transitivePeerDependencies:
+      - '@lit/context'
+
   '@arcgis/toolkit@5.1.15':
+    dependencies:
+      tslib: 2.8.1
+
+  '@arcgis/toolkit@5.1.27':
     dependencies:
       tslib: 2.8.1
 
