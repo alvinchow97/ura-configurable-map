@@ -68,3 +68,7 @@ jobs:
 
       - name: Build
         run: pnpm build
+        env:
+          # Bundling the ArcGIS SDK needs more than Node's default heap (~2 GB on the 7 GB
+          # private-repo runner). Without this, vite build fails with "heap out of memory".
+          NODE_OPTIONS: --max-old-space-size=4096
