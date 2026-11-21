@@ -1,0 +1,35 @@
+# Local infrastructure for development.
+#   pnpm db:up      start Postgres and wait until it is healthy
+#   pnpm db:down    stop it (data is kept in the named volume)
+#   pnpm db:reset   stop it and delete the data volume
+#
+# Every value has a default, so this works without a .env file. Copy .env.example to
+# .env to override them. The API and web apps run on the host via `pnpm dev`. They can
+# be added here as services later, for a one-command demo.
+
+name: configurable-map
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-configmap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-configmap}
+      POSTGRES_DB: ${POSTGRES_DB:-configmap}
+    ports:
+      # Bound to localhost only, so the dev database isn't exposed on the network.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs only when the volume is first created: adds the test database.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+volumes:
+  pgdata:

@@ -40,7 +40,19 @@ pnpm lint             # ESLint flat config (eslint.config.js), whole repo
 pnpm format           # Prettier write (format:check to verify)
 pnpm check            # typecheck + lint + format:check: run before every push
 pnpm --filter @configurable-map/web <script>   # run one package's script
+
+pnpm db:up            # start Postgres 16 (docker compose) and wait until healthy
+pnpm db:down          # stop it; data is kept in the configurable-map_pgdata volume
+pnpm db:reset         # delete the volume and start fresh (reruns docker/postgres/init)
+pnpm db:psql          # psql shell into the dev database
+pnpm db:logs
 ```
+
+Database: `docker-compose.yml` defines Postgres only, bound to `127.0.0.1:${POSTGRES_PORT:-5432}`.
+Every variable has a default, so `.env` is optional (see `.env.example` for `DATABASE_URL`,
+`TEST_DATABASE_URL` and `API_PORT`). Two databases exist: `configmap` (dev) and
+`configmap_test` (integration tests), the second created by `docker/postgres/init/` on
+first volume creation.
 
 Tooling notes:
 - TypeScript's version comes from the `catalog:` in `pnpm-workspace.yaml`. It stays on 5.x
