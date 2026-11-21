@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@arcgis/core": "^5.1.15",
+    "@arcgis/core": "^5.1.27",
     "@arcgis/map-components": "^5.1.15",
     "@arcgis/map-components-react": "^5.1.15",
     "react": "^19.0.0",
