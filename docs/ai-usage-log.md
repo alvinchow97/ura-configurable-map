@@ -125,3 +125,32 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     the sample config is applied (colour by `Leaf_Area`, size by `Leaf_Bmass`, 2 columns),
     and the console shows no errors.
 - **README candidate:** [ ] accepted example  [ ] rejected/changed example
+
+### AI-004 — Docker Compose for PostgreSQL
+- **Date:** 2026-11-21
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #2
+- **Task:** Add a Postgres 16 Compose service with a healthcheck and a named volume,
+  and an `.env.example` documenting the connection string and ports.
+- **Output kept:**
+  - `docker-compose.yml`, `docker/postgres/init/01-create-test-db.sql` and `.env.example`
+  - `db:*` scripts in the root `package.json`, and the commands in `CLAUDE.md`
+- **Accepted:**
+  - Every Compose variable has a default (`${VAR:-default}`), so `pnpm db:up` works
+    without a `.env` file
+  - The port is bound to `127.0.0.1` only
+  - A separate `configmap_test` database is created by an init script, so integration
+    tests never touch dev data
+  - `docker compose up --wait` makes `db:up` return only once the database is healthy
+- **Changed / rejected:** Nothing rejected. Running the API and web inside Compose was
+  deliberately left out: they run on the host with `pnpm dev`. That's noted in the file
+  as a later extension.
+- **Verification:**
+  - Docker Desktop was installed but not running, and its CLI wasn't on the PATH. The
+    AI started Docker Desktop and used its bundled CLI for these checks.
+  - `docker compose config` validates the file.
+  - `pnpm db:up` reported the container healthy, running PostgreSQL 16.16.
+  - Both databases exist, and the port is reachable from the host.
+  - A row survived `db:down` + `db:up`. `db:reset` wiped it and recreated the test database.
+  - `db:psql` connects. `pnpm check` passes.
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example
