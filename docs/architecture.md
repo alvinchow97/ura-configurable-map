@@ -309,6 +309,7 @@ sequenceDiagram
 | D7 | Keep the provided `Configuration` shape as v1 + `schema_version` | Redesign the schema | Respects the provided helper and makes future migration explicit. |
 | D8 | Backend does not proxy ArcGIS data | API as a GIS proxy | Keeps the scope focused. Field metadata is snapshotted for validation. |
 | D9 | RFC 7807 errors, OpenAPI from Zod | Ad-hoc errors, hand-written docs | Consistent errors, and docs that can't drift from the code. |
+| D10 | Strict schema objects, with structural and semantic validation as separate layers (#4) | Permissive objects (unknown keys stripped); validating field names only in the UI | A typo like `colour` fails with a 422 instead of being silently dropped and stored. Structural rules work anywhere. Semantic rules need the dataset's field snapshot, so they take it as input, and the same rules run in both the API and the editor. Trade-off: adding a key means a new schema version, not a quiet addition. |
 
 ---
 

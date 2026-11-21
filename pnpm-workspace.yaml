@@ -8,6 +8,6 @@ allowBuilds:
   "@vaadin/vaadin-usage-statistics": false # telemetry pulled in by ArcGIS components
 
 # Versions shared across workspace packages. Reference them as "catalog:" in package.json.
-# TypeScript stays on 5.x because typescript-eslint supports TypeScript < 6.1 only.
+# TypeScript must stay < 6.1: typescript-eslint supports < 6.1 only (Dependabot ignores >= 6.1).
 catalog:
-  typescript: ^6.0.3
+  typescript: ~6.0.3
