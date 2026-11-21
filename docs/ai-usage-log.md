@@ -74,3 +74,23 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - Rendered all 4 Mermaid diagrams locally with mermaid@11.4.1: all parse and render.
     Not yet checked on GitHub itself, because the repo is private.
 - **README candidate:** [x] accepted example  [x] rejected/changed example
+
+### AI-002 — PR-only workflow in AGENTS.md
+- **Date:** 2026-11-21
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #25
+- **Task:** I decided that every change must go through a PR from now on. The AI turned
+  that into a step-by-step workflow for agents.
+- **Output kept:** `AGENTS.md` (workflow section)
+- **Accepted:**
+  - The AI's proposed 7-step flow: issue, branch, commits, AI log, PR, hand-off, cleanup
+  - Board status moves at each step
+- **Changed / rejected:** The AI offered three merge policies, including having the AI
+  merge its own PRs once CI passed. I chose to **review and merge every PR myself**, so
+  there is always a human review step.
+- **Verification:**
+  - Checked whether GitHub could enforce the rule: rulesets and branch protection return
+    403 on a private repo on the Free plan. The rule is documented as enforced by
+    convention.
+  - This change itself went through the new flow: issue #25, a branch, and a PR.
+- **README candidate:** [ ] accepted example  [x] rejected/changed example

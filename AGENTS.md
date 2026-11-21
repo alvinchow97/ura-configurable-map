@@ -3,17 +3,41 @@
 Rules for **any** AI coding agent working in this repo (Claude Code, Codex, Copilot,
 Cursor, …). Claude Code also reads `CLAUDE.md`, which imports this file.
 
-## Work tracking (GitHub Issues + Projects)
+## Workflow: every change goes through a PR
 
-- Every change maps to a GitHub issue on the **"Configurable Map — Saved
-  Configurations"** project board (planned issues are listed in `docs/backlog.md`). If
-  there is no issue for the work, say so and suggest one rather than working off-board.
-- Branch: `<type>/<issue#>-<slug>` (e.g. `feat/7-default-config-endpoint`).
-- Commits: Conventional Commits with the issue ref, e.g. `feat(api): add publish endpoint (#15)`.
-- PRs: one issue each, `Closes #<n>`, and fill in `.github/pull_request_template.md`,
-  including the AI-usage section.
-- Don't commit, push, open PRs, or create or modify GitHub issues or projects unless the
-  user asks.
+**Never commit or push to `main`.** This includes docs, config and one-line fixes. The
+repo owner reviews and merges every PR. Agents open PRs; they never merge them.
+(Branch protection isn't available on a private GitHub Free repo, so this rule is
+enforced by convention, not by GitHub.)
+
+Repo: `alvinchow97/ura-configurable-map`. Board: Projects #2, "Configurable Map — Saved
+Configurations", with columns Backlog → Todo → In Progress → In Review → Done.
+
+1. **Issue first.** Every change maps to one issue. If none exists, create one with
+   `gh issue create` (with labels and a milestone) and add it to board #2. Scope
+   creep spotted along the way becomes a new issue, not part of the current PR.
+2. **Branch from an up-to-date main:** `git switch main && git pull`, then
+   `git switch -c <type>/<issue#>-<slug>`, where type is `feat`, `fix`, `chore` or `docs`
+   (e.g. `feat/7-default-config-endpoint`). Move the issue to **In Progress**.
+3. **Commit** with Conventional Commits that reference the issue,
+   e.g. `feat(api): add publish endpoint (#15)`. Keep commits focused, and run the checks
+   from `CLAUDE.md` (build, lint, test) before pushing.
+4. **Log AI usage** in the same PR: append an entry to `docs/ai-usage-log.md` (see below).
+5. **Open the PR:** `git push -u origin <branch>` then `gh pr create`.
+   - The title is a Conventional Commit summary.
+   - The body follows `.github/pull_request_template.md`, starting with `Closes #<n>`,
+     and includes how to verify and the AI log entry ID.
+   - One issue per PR. Move the issue to **In Review**.
+6. **Stop and hand over** for review. Address review comments by pushing new commits
+   to the same branch. Don't force-push once a review has started.
+7. **After the owner merges:** the merge closes the issue and the board moves it to
+   **Done**. Before the next task, `git switch main && git pull`, and delete the local
+   branch.
+
+PRs that depend on an unmerged PR should say so in the body ("Depends on #<n>") and,
+if they need its changes, branch from it. Rebase onto main once it merges.
+
+Dependabot opens its own PRs, which follow the same rule: the owner reviews and merges.
 
 ## Design source of truth
 
