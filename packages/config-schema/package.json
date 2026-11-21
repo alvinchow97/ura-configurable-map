@@ -2,12 +2,21 @@
   "name": "@configurable-map/config-schema",
   "private": true,
   "version": "0.0.0",
-  "description": "Shared Zod Configuration schema. Implemented in #4.",
+  "description": "Shared Zod Configuration v1 schema and validators: the web/API contract.",
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "^5.1.1"
   }
 }

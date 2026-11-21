@@ -6,19 +6,12 @@ import type { SizeVariableProperties } from "@arcgis/core/renderers/visualVariab
 import SimpleMarkerSymbol from "@arcgis/core/symbols/SimpleMarkerSymbol";
 import FieldColumnTemplate from "@arcgis/core/widgets/FeatureTable/support/FieldColumnTemplate";
 import TableTemplate from "@arcgis/core/widgets/FeatureTable/support/TableTemplate";
+import type { Configuration } from "@configurable-map/config-schema";
 
-type SizeStop = { value: number; size: number };
-type ColorStop = { value: number; color: string };
-
-export type Configuration = {
-  symbolConfig: {
-    size?: { field: string; stops: SizeStop[] };
-    color?: { field: string; stops: ColorStop[] };
-  };
-  tableConfig: {
-    columns: string[];
-  };
-};
+// The Configuration type now comes from the shared schema package (the web/API contract).
+// Its v1 shape is identical to the starter's original type, so configure() is unchanged.
+// It's a type-only import, so Zod is not added to the web bundle.
+export type { Configuration };
 
 export const configure = (
   layer: FeatureLayer,

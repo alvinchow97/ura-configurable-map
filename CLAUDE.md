@@ -22,11 +22,12 @@ pnpm monorepo (Node >= 22, pnpm 12 pinned via `packageManager`):
 - `apps/web`: the starter (Vite + React 19 + TS), moved here unchanged. **Working.**
 - `apps/api`: Fastify + Zod + Drizzle on PostgreSQL via Docker Compose. **Placeholder** until #5/#6.
 - `packages/config-schema`: the shared Zod `Configuration` schema, the single source of
-  truth for TS types, API validation and OpenAPI. **Placeholder** until #4. Consumed as
-  TypeScript source (no build step).
+  truth for TS types, API validation and OpenAPI. **Working** (#4). Consumed as
+  TypeScript source (`exports` → `src/index.ts`, no build step). Workspace imports use
+  explicit `.ts` extensions (`allowImportingTsExtensions` in the base tsconfig).
 
-There is no test runner yet: `pnpm test` runs each package's `test` script if it has one,
-so packages opt in as tests land. Update the commands below as each part lands.
+Tests use **Vitest**. `pnpm test` runs each package's `test` script if it has one, so
+packages opt in as tests land. Today only `packages/config-schema` has tests.
 
 ## Commands
 
@@ -83,9 +84,18 @@ Tooling notes:
   directly against Esri's public Landscape_Trees FeatureServer (1,148 points). Field
   names such as `Leaf_Area`, `Leaf_Bmass`, `Height` and `C_Storage` come from that
   service (`<FEATURE_LAYER_URL>?f=json`). The planned API stores only configurations.
-- **`apps/web/src/configuration.ts` is the contract** (moves to `packages/config-schema` in #4). `Configuration` = `symbolConfig`
+- **`packages/config-schema` is the contract.** `Configuration` = `symbolConfig`
   (optional `size` / `color`, each a numeric `field` + `stops`) + `tableConfig.columns`.
-  `configure(layer, table, config)` applies it:
+  - Validation has two layers:
+    - `configurationSchema` is **structural**: strict objects, 2–10 strictly ascending
+      stops, `#rrggbb` colours, sizes 1–64 px, unique non-empty columns.
+    - `createConfigurationSchema(fields)` adds **semantic** rules against the dataset's
+      field snapshot: fields must exist, and ramp fields must be numeric (not OID or date).
+  - `validateConfiguration()` and `formatIssues()` return `{ path: "a.b[1].c", message }`
+    issues. These are meant for both API 422 responses and the web editor's inline errors.
+  - `apps/web` imports the type only, so Zod stays out of the bundle.
+- **`apps/web/src/configuration.ts` holds `configure(layer, table, config)`**, the
+  starter's helper, which needs ArcGIS. It applies a config:
   - size and colour become ArcGIS visual variables on a `UniqueValueRenderer` with no
     unique values, which in practice acts like a simple renderer
   - columns become a `TableTemplate`, so **array order = column order** and **a field

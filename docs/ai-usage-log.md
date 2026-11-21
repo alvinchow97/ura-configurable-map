@@ -185,6 +185,41 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     in about 1m40s.
 - **README candidate:** [ ] accepted example  [x] rejected/changed example
 
+### AI-006 — Shared Zod Configuration v1 schema and validators
+- **Date:** 2026-11-21
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #4
+- **Task:** Turn the starter's `Configuration` type into a shared Zod schema with the
+  validation rules from the issue, and make `apps/web` use it.
+- **Output kept:**
+  - `packages/config-schema` (`configuration.ts`, `fields.ts`, `validate.ts`, and 30
+    Vitest tests)
+  - `apps/web/src/configuration.ts` now imports the shared type
+  - decision D10 in `docs/architecture.md`, and the `CLAUDE.md` notes
+- **Accepted:**
+  - Two validation layers: structural (works anywhere) and semantic (checks against the
+    dataset's field snapshot)
+  - Strict objects, so unknown keys are rejected rather than silently dropped (D10)
+  - Validation errors come out as flat `{ path, message }` issues, for both API 422s and
+    the editor's inline errors
+  - Empty `symbolConfig` is allowed (points use the default symbol). OID and date fields
+    are excluded from ramps.
+  - The web app imports the type only, so Zod stays out of the bundle
+- **Changed / rejected:** Nothing yet from the reviewer. The AI corrected one of its own
+  mistakes: the tests used `structuredClone`, which failed `tsc` because the shared
+  package deliberately has no DOM or Node types. It was replaced with a JSON deep copy.
+- **Verification:**
+  - All 30 unit tests pass. That includes the starter's own sample config, which must
+    stay valid.
+  - **Mutation check:** the AI deliberately broke two rules (allowed equal stop values,
+    allowed OID ramps). Exactly the matching tests failed. The code was restored and
+    all tests pass again.
+  - `pnpm check` and `pnpm build` pass, and the built web bundle contains no Zod.
+  - Ran `pnpm dev`: the sample config is still applied in the browser (colour, size,
+    2 columns), with no console errors.
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example (useful
+  for "how you verified": the mutation check)
+
 ### AI-007 — Restore green main; group Dependabot updates
 - **Date:** 2026-11-21
 - **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
