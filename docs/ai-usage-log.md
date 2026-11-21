@@ -154,3 +154,33 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - A row survived `db:down` + `db:up`. `db:reset` wiped it and recreated the test database.
   - `db:psql` connects. `pnpm check` passes.
 - **README candidate:** [ ] accepted example  [ ] rejected/changed example
+
+### AI-005 — GitHub Actions CI
+- **Date:** 2026-11-21
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #3 / #31
+- **Task:** Add a CI workflow that runs typecheck, lint, test and build on PRs and on
+  main, with a Postgres service for future integration tests.
+- **Output kept:**
+  - `.github/workflows/ci.yml` and `.nvmrc`
+  - a root `test` script, the `github-actions` ecosystem in `.github/dependabot.yml`,
+    and the CI notes in `CLAUDE.md`
+- **Accepted:**
+  - Actions are pinned to full commit SHAs, with Dependabot keeping them current
+  - Least-privilege `contents: read`, and superseded runs are cancelled
+  - The CI Postgres service mirrors `docker-compose.yml` and exposes `TEST_DATABASE_URL`
+  - Node comes from `.nvmrc`, so CI matches local
+- **Changed / rejected:**
+  - The first CI run failed: `vite build` ran out of memory at Node's default heap
+    (about 2 GB on the private-repo runner). It works locally only because Node sizes
+    its heap from the Mac's larger memory.
+  - The fix raises the heap with `NODE_OPTIONS` on the build step only, with a comment
+    explaining why.
+- **Verification:**
+  - The AI tried to lint the workflow with `actionlint` in Docker, but Claude Code's
+    permission check blocked it (it pulls an unpinned image), so it was skipped.
+  - `pnpm check` passed locally.
+  - The real check was the PR itself. Run 44905395566 failed at Build with an OOM, which
+    shows CI catches build breakage. After the fix, run 44905741452 passed every step
+    in about 1m40s.
+- **README candidate:** [ ] accepted example  [x] rejected/changed example

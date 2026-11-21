@@ -25,7 +25,8 @@ pnpm monorepo (Node >= 22, pnpm 12 pinned via `packageManager`):
   truth for TS types, API validation and OpenAPI. **Placeholder** until #4. Consumed as
   TypeScript source (no build step).
 
-There is no test runner yet. Update the commands below as each part lands.
+There is no test runner yet: `pnpm test` runs each package's `test` script if it has one,
+so packages opt in as tests land. Update the commands below as each part lands.
 
 ## Commands
 
@@ -36,6 +37,7 @@ pnpm install
 pnpm dev              # web dev server (Vite, http://localhost:5173)
 pnpm build            # build every package that has a build script
 pnpm typecheck        # tsc in every package
+pnpm test             # each package's test script (--if-present)
 pnpm lint             # ESLint flat config (eslint.config.js), whole repo
 pnpm format           # Prettier write (format:check to verify)
 pnpm check            # typecheck + lint + format:check: run before every push
@@ -61,6 +63,13 @@ Tooling notes:
   denied. Record new ones in `allowBuilds` in `pnpm-workspace.yaml` with
   `pnpm approve-builds <pkg>` or `'!<pkg>'`.
 - Prettier ignores `*.md`, to keep the hand-written line wrapping in docs.
+- CI (`.github/workflows/ci.yml`) runs install → typecheck → lint → format → test → build on
+  every PR and on pushes to main, on the Node version in `.nvmrc`. It provides a Postgres
+  16 service and sets `TEST_DATABASE_URL`, so integration tests need no extra wiring.
+  Actions are pinned to commit SHAs, and Dependabot bumps them.
+- `vite build` needs about 2 GB+ of heap because of the ArcGIS SDK. CI sets
+  `NODE_OPTIONS=--max-old-space-size=4096` on the build step. Do the same locally if a
+  build runs out of memory.
 
 ## Architecture: what needs several files to understand
 
