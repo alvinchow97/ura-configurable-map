@@ -94,3 +94,34 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     convention.
   - This change itself went through the new flow: issue #25, a branch, and a PR.
 - **README candidate:** [ ] accepted example  [x] rejected/changed example
+
+### AI-003 — Restructure into a pnpm monorepo
+- **Date:** 2026-11-21
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #1
+- **Task:** Move the starter into `apps/web`, then set up the pnpm workspace, a shared
+  tsconfig base, ESLint and Prettier, and placeholder `apps/api` and
+  `packages/config-schema` packages.
+- **Output kept:**
+  - root `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `eslint.config.js`
+    and the Prettier config
+  - `apps/web` (moved with `git mv`, so history is kept), the placeholder packages, and
+    the `CLAUDE.md` commands
+- **Accepted:**
+  - A pnpm `catalog:` to pin TypeScript once for every package
+  - Non-type-aware ESLint for speed
+  - Prettier formatting in a separate commit, so the move shows up as clean renames in review
+- **Changed / rejected:**
+  - The AI first left the install-script approvals implicit. pnpm 12 fails the install
+    on unapproved build scripts, so the decision is now recorded explicitly in
+    `allowBuilds`: allow `esbuild` (Vite needs it), deny the ArcGIS telemetry package
+    `@vaadin/vaadin-usage-statistics`.
+  - The AI kept TypeScript on 5.9 and didn't take TypeScript 7, because typescript-eslint
+    supports TypeScript < 6.1 only. This affects Dependabot PR #24.
+- **Verification:**
+  - `pnpm install --frozen-lockfile`, `pnpm check` (typecheck, lint, format) and
+    `pnpm build` all pass.
+  - Ran `pnpm dev` and checked in a browser: the map and table load all 1,148 features,
+    the sample config is applied (colour by `Leaf_Area`, size by `Leaf_Bmass`, 2 columns),
+    and the console shows no errors.
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example

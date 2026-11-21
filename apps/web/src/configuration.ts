@@ -45,8 +45,7 @@ export const configure = (
     });
   }
 
-  const primaryField =
-    symbolConfig.color?.field ?? symbolConfig.size?.field ?? layer.objectIdField;
+  const primaryField = symbolConfig.color?.field ?? symbolConfig.size?.field ?? layer.objectIdField;
 
   const renderer = new UniqueValueRenderer({
     field: primaryField,
@@ -56,7 +55,7 @@ export const configure = (
       outline: { color: "white", width: 0.5 },
     }),
     uniqueValueInfos: [],
-    visualVariables
+    visualVariables,
   });
   layer.renderer = renderer;
 

@@ -1,0 +1,13 @@
+{
+  "name": "@configurable-map/api",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Configuration API (Fastify). Scaffolded in #5.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

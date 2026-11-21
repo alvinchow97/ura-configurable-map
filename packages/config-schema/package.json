@@ -1,0 +1,13 @@
+{
+  "name": "@configurable-map/config-schema",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Shared Zod Configuration schema. Implemented in #4.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
