@@ -4,13 +4,20 @@
 #
 # Prerequisites:
 #   - gh CLI authenticated with project scope:  gh auth refresh -s project
-#   - origin remote pointing at YOUR repo (not the upstream starter)
+#   - gh default repo set to YOUR repo:  gh repo set-default <you>/<repo>
+#     (or pass REPO=<you>/<repo>)
 #
 # Safe to re-run: labels are upserted, and existing milestones/issues (matched by title)
 # are skipped.
 set -euo pipefail
 
-REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
+# gh prefers an "upstream" remote when picking the default repo, so allow an explicit
+# override (REPO=owner/name ./scripts/github-bootstrap.sh) and refuse the upstream starter.
+REPO="${REPO:-$(gh repo view --json nameWithOwner -q .nameWithOwner)}"
+if [[ "$REPO" == "CornCobs/configurable-map" ]]; then
+  echo "Refusing to bootstrap the upstream starter repo. Run: gh repo set-default <you>/<repo>" >&2
+  exit 1
+fi
 OWNER="${REPO%%/*}"
 PROJECT_TITLE="Configurable Map — Saved Configurations"
 echo "Bootstrapping $REPO"
@@ -100,5 +107,41 @@ issue "Write the README AI usage disclosure from docs/ai-usage-log.md" "type:doc
   "Cover tools, purposes, one accepted suggestion, one rejected or changed suggestion, and verification approach."
 issue "Final review: clean-clone setup test, link check, submit" "type:chore,area:docs,priority:p1" "$M5" \
   "Fresh clone, follow the README verbatim, fix any gaps. Submit before 27 Nov 2026 18:00 SGT."
+
+# ---------- board status columns ----------
+# New boards only have Todo / In Progress / Done; add Backlog and In Review.
+PROJECT_ID="$(gh project view "$PROJECT_NUMBER" --owner "$OWNER" --format json -q .id)"
+status_options() {
+  gh project field-list "$PROJECT_NUMBER" --owner "$OWNER" --format json \
+    -q '.fields[] | select(.name=="Status") | .options[].name'
+}
+STATUS_FIELD_ID="$(gh project field-list "$PROJECT_NUMBER" --owner "$OWNER" --format json -q '.fields[] | select(.name=="Status") | .id')"
+if ! status_options | grep -Fxq "Backlog"; then
+  # Replaces the option list. Safe here: it only runs on a fresh board.
+  gh api graphql -f field="$STATUS_FIELD_ID" -f query='
+    mutation($field: ID!) {
+      updateProjectV2Field(input: {fieldId: $field, singleSelectOptions: [
+        {name: "Backlog",     color: GRAY,   description: "Planned, not yet ready"},
+        {name: "Todo",        color: BLUE,   description: "Ready to start"},
+        {name: "In Progress", color: YELLOW, description: "Being worked on"},
+        {name: "In Review",   color: PURPLE, description: "PR open"},
+        {name: "Done",        color: GREEN,  description: "Merged"}
+      ]}) { projectV2Field { ... on ProjectV2SingleSelectField { id } } }
+    }' >/dev/null
+fi
+option_id() {
+  gh project field-list "$PROJECT_NUMBER" --owner "$OWNER" --format json \
+    -q ".fields[] | select(.name==\"Status\") | .options[] | select(.name==\"$1\") | .id"
+}
+BACKLOG_ID="$(option_id Backlog)"; TODO_ID="$(option_id Todo)"
+
+# Give items with no status a starting column: M1 issues go to Todo, the rest to Backlog.
+gh project item-list "$PROJECT_NUMBER" --owner "$OWNER" --limit 500 --format json \
+  -q '.items[] | select(.status == null or .status == "") | "\(.id) \(.milestone.title // "")"' |
+while read -r item_id milestone_title; do
+  opt="$BACKLOG_ID"; [[ "$milestone_title" == M1* ]] && opt="$TODO_ID"
+  gh project item-edit --id "$item_id" --project-id "$PROJECT_ID" \
+    --field-id "$STATUS_FIELD_ID" --single-select-option-id "$opt" >/dev/null
+done
 
 echo "Done. Open the board: gh project view $PROJECT_NUMBER --owner $OWNER --web"

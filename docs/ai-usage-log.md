@@ -62,7 +62,12 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
 - **Verification:**
   - Read the starter source and the ArcGIS feature service's field list
     (`?f=json`, 57 fields, 1,148 points) to confirm the schema analysis
-  - `bash -n` syntax check on the bootstrap script
-  - Not yet verified: the Mermaid diagrams rendering on GitHub, and the bootstrap script
-    running against a real repo
+  - `bash -n` syntax check on the bootstrap script, then ran it against the real repo.
+    Confirmed 19 issues, 5 milestones, 21 labels and 19 board items with statuses, and
+    a re-run created no duplicates.
+  - The AI's first run targeted the upstream starter repo, because `gh` prefers an
+    `upstream` remote. It failed with a 404 and created nothing. Fixed with
+    `gh repo set-default` and a guard in the script.
+  - Rendered all 4 Mermaid diagrams locally with mermaid@11.4.1: all parse and render.
+    Not yet checked on GitHub itself, because the repo is private.
 - **README candidate:** [x] accepted example  [x] rejected/changed example

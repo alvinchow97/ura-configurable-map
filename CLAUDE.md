@@ -73,8 +73,11 @@ pnpm preview
 
 ## Repo notes
 
-- `origin` still points at the upstream starter (`CornCobs/configurable-map`). Point it
-  at the user's own GitHub repo before pushing. Never push to upstream.
-- `scripts/github-bootstrap.sh` creates the labels, milestones, issues and Projects
-  board from `docs/backlog.md` using `gh`. Run it only when the user asks. It needs
-  `gh auth refresh -s project`.
+- `origin` = `alvinchow97/ura-configurable-map` (private). `upstream` = the starter
+  `CornCobs/configurable-map`, fetch-only (its push URL is disabled). `gh` is pinned
+  with `gh repo set-default`, because otherwise it prefers the `upstream` remote.
+- Work tracking lives on GitHub: issues #1–#19 across milestones M1–M5 on the Projects
+  board https://github.com/users/alvinchow97/projects/2 (Backlog → Todo → In Progress →
+  In Review → Done). Use `gh issue view <n>` for acceptance criteria.
+- `scripts/github-bootstrap.sh` created that setup from `docs/backlog.md` and is
+  idempotent. Run it only when the user asks.
