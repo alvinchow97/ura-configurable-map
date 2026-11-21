@@ -18,32 +18,45 @@ When you depart from a decision, update the decision log in the same PR.
 
 ## Current state vs. target
 
-**Today:** only the upstream starter, a frontend-only Vite + React 19 + TypeScript app at
-the repo root. There is no backend, linter or test runner yet.
+pnpm monorepo (Node >= 22, pnpm 12 pinned via `packageManager`):
+- `apps/web`: the starter (Vite + React 19 + TS), moved here unchanged. **Working.**
+- `apps/api`: Fastify + Zod + Drizzle on PostgreSQL via Docker Compose. **Placeholder** until #5/#6.
+- `packages/config-schema`: the shared Zod `Configuration` schema, the single source of
+  truth for TS types, API validation and OpenAPI. **Placeholder** until #4. Consumed as
+  TypeScript source (no build step).
 
-**Target:** pnpm monorepo:
-- `apps/web` (the starter, moved there)
-- `apps/api` (Fastify + Zod + Drizzle on PostgreSQL via Docker Compose)
-- `packages/config-schema` (the shared Zod `Configuration` schema, the single source of truth for TS types, API validation and OpenAPI)
+There is no test runner yet. Update the commands below as each part lands.
 
-Update the commands below as each part lands.
+## Commands
 
-## Commands (current)
+Run from the repo root.
 
 ```bash
 pnpm install
-pnpm dev        # Vite dev server
-pnpm build      # tsc -b && vite build. Also the only typecheck right now
-pnpm preview
+pnpm dev              # web dev server (Vite, http://localhost:5173)
+pnpm build            # build every package that has a build script
+pnpm typecheck        # tsc in every package
+pnpm lint             # ESLint flat config (eslint.config.js), whole repo
+pnpm format           # Prettier write (format:check to verify)
+pnpm check            # typecheck + lint + format:check: run before every push
+pnpm --filter @configurable-map/web <script>   # run one package's script
 ```
+
+Tooling notes:
+- TypeScript's version comes from the `catalog:` in `pnpm-workspace.yaml`. It stays on 5.x
+  because typescript-eslint doesn't support TypeScript 6.1+ yet.
+- pnpm 12 **fails the install** when a dependency's install script is neither allowed nor
+  denied. Record new ones in `allowBuilds` in `pnpm-workspace.yaml` with
+  `pnpm approve-builds <pkg>` or `'!<pkg>'`.
+- Prettier ignores `*.md`, to keep the hand-written line wrapping in docs.
 
 ## Architecture: what needs several files to understand
 
-- **Map data never goes through our backend.** `src/App.tsx` builds a `FeatureLayer`
+- **Map data never goes through our backend.** `apps/web/src/App.tsx` builds a `FeatureLayer`
   directly against Esri's public Landscape_Trees FeatureServer (1,148 points). Field
   names such as `Leaf_Area`, `Leaf_Bmass`, `Height` and `C_Storage` come from that
   service (`<FEATURE_LAYER_URL>?f=json`). The planned API stores only configurations.
-- **`src/configuration.ts` is the contract.** `Configuration` = `symbolConfig`
+- **`apps/web/src/configuration.ts` is the contract** (moves to `packages/config-schema` in #4). `Configuration` = `symbolConfig`
   (optional `size` / `color`, each a numeric `field` + `stops`) + `tableConfig.columns`.
   `configure(layer, table, config)` applies it:
   - size and colour become ArcGIS visual variables on a `UniqueValueRenderer` with no
@@ -57,7 +70,7 @@ pnpm preview
   approach is a `useEffect` keyed on the active config.
 - ArcGIS SDK v5 web components (`<arcgis-map>`, `<arcgis-feature-table>`, etc.) are
   registered by side-effect imports in `App.tsx`. Their JSX types come from the
-  `/// <reference types="@arcgis/map-components/types/react" />` line in `src/main.tsx`.
+  `/// <reference types="@arcgis/map-components/types/react" />` line in `apps/web/src/main.tsx`.
 
 ## Planned backend rules (enforce in the service layer, not routes)
 
