@@ -57,8 +57,14 @@ Every variable has a default, so `.env` is optional (see `.env.example` for `DAT
 first volume creation.
 
 Tooling notes:
-- TypeScript's version comes from the `catalog:` in `pnpm-workspace.yaml`. It stays on 5.x
-  because typescript-eslint doesn't support TypeScript 6.1+ yet.
+- TypeScript's version comes from the `catalog:` in `pnpm-workspace.yaml` (`~6.0.x`). It
+  must stay below 6.1 because typescript-eslint doesn't support newer versions, and
+  Dependabot ignores TypeScript >= 6.1. TypeScript 6 turns on
+  `noUncheckedSideEffectImports`: `apps/web/src/vite-env.d.ts` (the `vite/client` types) is
+  what lets `import "./index.css"` typecheck.
+- Dependabot (`.github/dependabot.yml`) groups all minor and patch updates into one PR and
+  always groups `@arcgis/*` together. Other majors arrive as separate PRs. Merge a
+  Dependabot PR only when its CI is green.
 - pnpm 12 **fails the install** when a dependency's install script is neither allowed nor
   denied. Record new ones in `allowBuilds` in `pnpm-workspace.yaml` with
   `pnpm approve-builds <pkg>` or `'!<pkg>'`.

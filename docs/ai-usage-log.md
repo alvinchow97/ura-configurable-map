@@ -184,3 +184,37 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     shows CI catches build breakage. After the fix, run 44905741452 passed every step
     in about 1m40s.
 - **README candidate:** [ ] accepted example  [x] rejected/changed example
+
+### AI-007 — Restore green main; group Dependabot updates
+- **Date:** 2026-11-21
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #34
+- **Task:** `main` failed CI after Dependabot PRs #23/#24/#28/#29 were merged, and PR #33
+  conflicted. Find the cause, fix it, and decide whether to turn off major bumps.
+- **Output kept:**
+  - `apps/web/src/vite-env.d.ts`, `.github/dependabot.yml` (groups and an ignore rule)
+  - the TypeScript catalog pinned to `~6.0.3`, and the `CLAUDE.md` notes
+- **Accepted:**
+  - **Diagnosis:** TypeScript 6 turns on `noUncheckedSideEffectImports` by default, so
+    `import "./index.css"` failed (TS2882). Vite's standard `vite/client` type
+    reference fixes it.
+  - Dependabot policy "group, don't block":
+    - one PR for all minor and patch updates
+    - `@arcgis/*` always grouped
+    - majors stay as separate PRs
+    - only TypeScript >= 6.1 ignored, because typescript-eslint's peer range is < 6.1
+  - Tightening the catalog from `^6.0.3` to `~6.0.3`, because the caret would still allow 6.1
+- **Changed / rejected:**
+  - "Turn off major bumps" was the starting idea. The AI checked GitHub's docs: `ignore`
+    rules apply to "version updates and security updates" alike. A blanket major ignore
+    could therefore hide a security fix. I chose grouping instead.
+  - The AI's earlier assumption that the separately bumped ArcGIS packages were out of
+    sync was checked and found harmless: map-components only needs `@arcgis/core` ^5.1.0.
+- **Verification:**
+  - Reproduced TS2882 locally on `main` before fixing.
+  - After the fix: typecheck, lint, test and build all pass on TS 6.0.3 + Vite 6.4.5.
+  - The app runs in the browser (layer loaded, config applied, no failed requests after
+    a reload).
+  - Not verifiable before merge: whether GitHub accepts the new `dependabot.yml`. Check
+    the Dependabot status in the repo's Insights → Dependency graph after merging.
+- **README candidate:** [ ] accepted example  [x] rejected/changed example
