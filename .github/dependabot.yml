@@ -1,0 +1,9 @@
+# Dependabot version updates.
+# Options: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  - package-ecosystem: "npm" # also covers pnpm (reads pnpm-lock.yaml)
+    directory: "/" # workspace root; still correct after the monorepo restructure (#1)
+    schedule:
+      interval: "daily"
