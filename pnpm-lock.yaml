@@ -221,8 +221,8 @@ importers:
         specifier: ^5.1.15
         version: 5.1.15(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
       '@arcgis/map-components-react':
-        specifier: ^5.1.15
-        version: 5.1.15(@arcgis/core@5.1.27)(@types/react@19.2.18)(react@19.2.8)
+        specifier: ^5.1.27
+        version: 5.1.27(@arcgis/core@5.1.27)(@types/react@19.2.18)(react@19.2.8)
       '@configurable-map/config-schema':
         specifier: workspace:*
         version: link:../../packages/config-schema
@@ -274,6 +274,12 @@ packages:
       '@arcgis/core': ^5.1.0
       '@esri/calcite-components': ^5.1.1
 
+  '@arcgis/common-components@5.1.27':
+    resolution: {integrity: sha512-nOsim0f4ykvx73zaBLXZon5NXDAStrj2HaHC4aPXOInzBlZpJOKkZCgrOKChTFecte4aTbomAqHHlUM8mn+4Yg==}
+    peerDependencies:
+      '@arcgis/core': ^5.1.0
+      '@esri/calcite-components': ^5.1.1
+
   '@arcgis/core@5.1.27':
     resolution: {integrity: sha512-zW6FMy3Jg88b6+2gxnEv5N8sm7iYiNkmfqPaQMNgTE6A55p6o0KSWFxBM6M/TEfATD5DiHRb5nUylzElwV+Qfg==}
 
@@ -287,9 +293,17 @@ packages:
       '@lit/context':
         optional: true
 
-  '@arcgis/map-components-react@5.1.15':
-    resolution: {integrity: sha512-QC+W2kw6d4m30UfVRYC6bL1NyXWVeg41mMbUTWm4+H86uY2PJdpmSCJtD0lBdYkJAjaS/6YjVdXPKLW1c662mA==}
-    deprecated: This version is no longer supported. Upgrade to @latest
+  '@arcgis/lumina@5.1.27':
+    resolution: {integrity: sha512-MLQQ91rwGnngRYU5bcVwnTrmb5xIzVG4MyH2cAYHT0lKyBPzkKA230vXzC8to9R1ikbkp6csutz57i/sFISlhA==}
+    peerDependencies:
+      '@lit/context': ^1.1.6
+      lit: ^3.3.0
+    peerDependenciesMeta:
+      '@lit/context':
+        optional: true
+
+  '@arcgis/map-components-react@5.1.27':
+    resolution: {integrity: sha512-ggN0RUF0UcgzLILB5imNImqcugUvkjmksPWPS5rp+B/D+iFtMaUeAwt4ju5IMUk1XrIBufbh8WVSxPUvwvmWdA==}
     peerDependencies:
       '@arcgis/core': ^5.1.0
       react: '>=18.0.0 <20.0.0'
@@ -301,9 +315,18 @@ packages:
       '@arcgis/core': ^5.1.0
       '@esri/calcite-components': ^5.1.1
 
+  '@arcgis/map-components@5.1.27':
+    resolution: {integrity: sha512-LKC++IPtvMZDGD4CjXtFY3DNQdZZSQIyJtF3dgvA3bOQPFTXcWJHYjNMtax1LCMn58XmbF1hphnaOjKcV0g8eQ==}
+    peerDependencies:
+      '@arcgis/core': ^5.1.0
+      '@esri/calcite-components': ^5.1.1
+
   '@arcgis/toolkit@5.1.15':
     resolution: {integrity: sha512-fTtSy6j+q0c38mJfDPWfUdLnyxf6X292uRX3nyRkRM2Xzf1IncVCwSReWyhRmCceufyXyb9zFnWG7H4yh7ST/w==}
     deprecated: This version is no longer supported. Upgrade to @latest
+
+  '@arcgis/toolkit@5.1.27':
+    resolution: {integrity: sha512-jhVQqUP9koMUgd/JWuvPzOyPrWmeAtBNJVacXzvT8KldvF2ksqZMA79VLxbE2jLV+QdqP3fk7ttnKIP4QYk7vA==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -2041,6 +2064,19 @@ snapshots:
     transitivePeerDependencies:
       - '@lit/context'
 
+  '@arcgis/common-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+    dependencies:
+      '@arcgis/core': 5.1.27
+      '@arcgis/lumina': 5.1.27(lit@3.3.3)
+      '@arcgis/toolkit': 5.1.27
+      '@esri/arcgis-html-sanitizer': 4.1.0
+      '@esri/calcite-components': 5.1.2
+      '@lit/task': 1.0.3
+      lit: 3.3.3
+      tslib: 2.8.1
+    transitivePeerDependencies:
+      - '@lit/context'
+
   '@arcgis/core@5.1.27':
     dependencies:
       '@amcharts/amcharts5': 5.18.0
@@ -2062,11 +2098,18 @@ snapshots:
       lit: 3.3.3
       tslib: 2.8.1
 
-  '@arcgis/map-components-react@5.1.15(@arcgis/core@5.1.27)(@types/react@19.2.18)(react@19.2.8)':
+  '@arcgis/lumina@5.1.27(lit@3.3.3)':
+    dependencies:
+      '@arcgis/toolkit': 5.1.27
+      csstype: 3.2.3
+      lit: 3.3.3
+      tslib: 2.8.1
+
+  '@arcgis/map-components-react@5.1.27(@arcgis/core@5.1.27)(@types/react@19.2.18)(react@19.2.8)':
     dependencies:
       '@arcgis/core': 5.1.27
-      '@arcgis/lumina': 5.1.15(lit@3.3.3)
-      '@arcgis/map-components': 5.1.15(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
+      '@arcgis/lumina': 5.1.27(lit@3.3.3)
+      '@arcgis/map-components': 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
       '@esri/calcite-components': 5.1.2
       '@lit/react': 1.0.8(@types/react@19.2.18)
       lit: 3.3.3
@@ -2090,7 +2133,25 @@ snapshots:
     transitivePeerDependencies:
       - '@lit/context'
 
+  '@arcgis/map-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+    dependencies:
+      '@amcharts/amcharts5': 5.18.0
+      '@arcgis/common-components': 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
+      '@arcgis/core': 5.1.27
+      '@arcgis/lumina': 5.1.27(lit@3.3.3)
+      '@arcgis/toolkit': 5.1.27
+      '@esri/calcite-components': 5.1.2
+      lit: 3.3.3
+      lodash-es: 4.18.1
+      tslib: 2.8.1
+    transitivePeerDependencies:
+      - '@lit/context'
+
   '@arcgis/toolkit@5.1.15':
+    dependencies:
+      tslib: 2.8.1
+
+  '@arcgis/toolkit@5.1.27':
     dependencies:
       tslib: 2.8.1
 
