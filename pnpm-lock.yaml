@@ -215,14 +215,14 @@ importers:
   apps/web:
     dependencies:
       '@arcgis/core':
-        specifier: ^5.1.15
-        version: 5.1.15
+        specifier: ^5.1.27
+        version: 5.1.27
       '@arcgis/map-components':
         specifier: ^5.1.15
-        version: 5.1.15(@arcgis/core@5.1.15)(@esri/calcite-components@5.1.2)
+        version: 5.1.15(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
       '@arcgis/map-components-react':
         specifier: ^5.1.15
-        version: 5.1.15(@arcgis/core@5.1.15)(@types/react@19.2.18)(react@19.2.8)
+        version: 5.1.15(@arcgis/core@5.1.27)(@types/react@19.2.18)(react@19.2.8)
       react:
         specifier: ^19.0.0
         version: 19.2.8
@@ -264,9 +264,8 @@ packages:
       '@arcgis/core': ^5.1.0
       '@esri/calcite-components': ^5.1.1
 
-  '@arcgis/core@5.1.15':
-    resolution: {integrity: sha512-VltmcUkz2Y7x6mQPFO6opQEUHq7nxLD9Fi1oOk0EpbELCmaFDxgNMV5T26J2UZxXSH+m9qMzbs3BGtEoAjxX+g==}
-    deprecated: This version is no longer supported. Upgrade to @latest
+  '@arcgis/core@5.1.27':
+    resolution: {integrity: sha512-zW6FMy3Jg88b6+2gxnEv5N8sm7iYiNkmfqPaQMNgTE6A55p6o0KSWFxBM6M/TEfATD5DiHRb5nUylzElwV+Qfg==}
 
   '@arcgis/lumina@5.1.15':
     resolution: {integrity: sha512-2chuQrJWzrGYBqt71/7rnYKt2yCPlqlp/AaTPoxBMsXkmz6KSS2iFjkV7hGX1a4PKECT68II52gp7EF/y2YduA==}
@@ -1914,9 +1913,9 @@ snapshots:
       svg-arc-to-cubic-bezier: 3.2.0
       tslib: 2.8.1
 
-  '@arcgis/common-components@5.1.15(@arcgis/core@5.1.15)(@esri/calcite-components@5.1.2)':
+  '@arcgis/common-components@5.1.15(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
     dependencies:
-      '@arcgis/core': 5.1.15
+      '@arcgis/core': 5.1.27
       '@arcgis/lumina': 5.1.15(lit@3.3.3)
       '@arcgis/toolkit': 5.1.15
       '@esri/arcgis-html-sanitizer': 4.1.0
@@ -1927,7 +1926,7 @@ snapshots:
     transitivePeerDependencies:
       - '@lit/context'
 
-  '@arcgis/core@5.1.15':
+  '@arcgis/core@5.1.27':
     dependencies:
       '@amcharts/amcharts5': 5.18.0
       '@arcgis/toolkit': 5.1.15
@@ -1948,11 +1947,11 @@ snapshots:
       lit: 3.3.3
       tslib: 2.8.1
 
-  '@arcgis/map-components-react@5.1.15(@arcgis/core@5.1.15)(@types/react@19.2.18)(react@19.2.8)':
+  '@arcgis/map-components-react@5.1.15(@arcgis/core@5.1.27)(@types/react@19.2.18)(react@19.2.8)':
     dependencies:
-      '@arcgis/core': 5.1.15
+      '@arcgis/core': 5.1.27
       '@arcgis/lumina': 5.1.15(lit@3.3.3)
-      '@arcgis/map-components': 5.1.15(@arcgis/core@5.1.15)(@esri/calcite-components@5.1.2)
+      '@arcgis/map-components': 5.1.15(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
       '@esri/calcite-components': 5.1.2
       '@lit/react': 1.0.8(@types/react@19.2.18)
       lit: 3.3.3
@@ -1962,11 +1961,11 @@ snapshots:
       - '@lit/context'
       - '@types/react'
 
-  '@arcgis/map-components@5.1.15(@arcgis/core@5.1.15)(@esri/calcite-components@5.1.2)':
+  '@arcgis/map-components@5.1.15(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
     dependencies:
       '@amcharts/amcharts5': 5.18.0
-      '@arcgis/common-components': 5.1.15(@arcgis/core@5.1.15)(@esri/calcite-components@5.1.2)
-      '@arcgis/core': 5.1.15
+      '@arcgis/common-components': 5.1.15(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
+      '@arcgis/core': 5.1.27
       '@arcgis/lumina': 5.1.15(lit@3.3.3)
       '@arcgis/toolkit': 5.1.15
       '@esri/calcite-components': 5.1.2
