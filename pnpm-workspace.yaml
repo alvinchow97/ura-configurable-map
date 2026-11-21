@@ -10,4 +10,4 @@ allowBuilds:
 # Versions shared across workspace packages. Reference them as "catalog:" in package.json.
 # TypeScript stays on 5.x because typescript-eslint supports TypeScript < 6.1 only.
 catalog:
-  typescript: ^5.9.3
+  typescript: ^6.0.3
