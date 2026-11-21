@@ -15,12 +15,24 @@ const FEATURE_LAYER_URL =
 // SAMPLE CONFIG
 const CONFIG: Configuration = {
   symbolConfig: {
-    color: { field: "Leaf_Area", stops: [{value: 10, color: "#ffffff"}, {value: 40000, color: "#00fd00"}]},
-    size: { field: "Leaf_Bmass", stops: [{value: 0, size: 5}, {value: 700, size: 40}]}
+    color: {
+      field: "Leaf_Area",
+      stops: [
+        { value: 10, color: "#ffffff" },
+        { value: 40000, color: "#00fd00" },
+      ],
+    },
+    size: {
+      field: "Leaf_Bmass",
+      stops: [
+        { value: 0, size: 5 },
+        { value: 700, size: 40 },
+      ],
+    },
   },
   tableConfig: {
-    columns: ["Leaf_Area", "Leaf_Bmass"]
-  }
+    columns: ["Leaf_Area", "Leaf_Bmass"],
+  },
 };
 
 /**
@@ -85,7 +97,7 @@ export default function App() {
       </arcgis-map>
       {layer && (
         <arcgis-feature-table
-          ref={el => {
+          ref={(el) => {
             if (el) {
               tableRef.current = el;
               configure(layer, el, CONFIG);
