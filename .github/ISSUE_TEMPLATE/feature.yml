@@ -1,0 +1,34 @@
+name: Feature / task
+description: A unit of planned work (feature, chore or docs)
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable outcomes.
+      value: |
+        - [ ]
+        - [ ] Tests added/updated
+        - [ ] Docs / OpenAPI updated if behaviour changed
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Design notes / links
+      description: Relevant sections of docs/architecture.md, decisions, open questions.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [api, web, schema, infra, docs]
+    validations:
+      required: true

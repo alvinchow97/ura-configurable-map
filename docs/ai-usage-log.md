@@ -1,0 +1,68 @@
+# AI Usage Log
+
+A running record of AI assistance on this project. It is the source for the README's
+**AI usage disclosure**, which must cover the tools used and what for, one accepted
+suggestion, one rejected or changed suggestion, and how the work was verified.
+How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandatory).
+
+## Summary (keep current; copy into README at the end)
+
+| Tool | Used for |
+|---|---|
+| Claude Code (Claude Opus 5.5, desktop app) | Reading the brief and the starter code, architecture design, GitHub workflow scaffolding, agent instruction files |
+
+- **Accepted example:** AI-001: shared Zod schema package in a TypeScript monorepo as the single contract between web and API
+- **Rejected or changed example:** AI-001: SQLite was recommended for storage, but I chose PostgreSQL via Docker instead
+- **Verification approach:** _fill in as implementation lands (CI, integration tests, manual checks)_
+
+---
+
+## Entry template
+
+```markdown
+### AI-NNN — <short task title>
+- **Date:** YYYY-MM-DD
+- **Tool / model:** e.g. Claude Code (Claude Opus 5.5)
+- **Issue / PR:** #<n> / #<n> (or "pre-repo")
+- **Task:** what the AI was asked to do, in one or two sentences
+- **Output kept:** files or areas affected
+- **Accepted:** suggestions taken as-is (and why they were good)
+- **Changed / rejected:** what the human altered or declined, and why
+- **Verification:** how correctness was checked; say "not yet verified" if it hasn't been
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example
+```
+
+---
+
+## Entries
+
+### AI-001 — Architecture design & repo workflow setup
+- **Date:** 2026-11-21
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** pre-repo (before the GitHub repo and board existed)
+- **Task:** Summarise the assignment brief, walk through the starter repo, propose a
+  system architecture, set up the GitHub Issues/Projects workflow, and create the
+  agent instruction files.
+- **Output kept:** `docs/architecture.md`, `docs/backlog.md`, `.github/ISSUE_TEMPLATE/*`,
+  `.github/pull_request_template.md`, `scripts/github-bootstrap.sh`, `CLAUDE.md`,
+  `AGENTS.md`, this log.
+- **Accepted:**
+  - Node + TypeScript (Fastify) backend in a pnpm monorepo, with a shared Zod
+    `Configuration` schema package, so types, validation and OpenAPI come from one source
+  - Stub `X-User-Id` identity isolated in one plugin, so sharing can be demoed between two
+    users without building auth
+  - Sharing works by publishing (a visibility flag) plus a `?config=<id>` deep link.
+    Configurations are immutable.
+  - Keep the provided `Configuration` shape as schema v1 so the provided `configure()`
+    helper keeps working unchanged
+- **Changed / rejected:**
+  - The AI recommended **SQLite** for zero-setup storage. I chose **PostgreSQL via
+    Docker** instead, to show a realistic relational model (JSONB, partial unique index
+    for the single default, CHECK constraints) at the cost of requiring Docker.
+- **Verification:**
+  - Read the starter source and the ArcGIS feature service's field list
+    (`?f=json`, 57 fields, 1,148 points) to confirm the schema analysis
+  - `bash -n` syntax check on the bootstrap script
+  - Not yet verified: the Mermaid diagrams rendering on GitHub, and the bootstrap script
+    running against a real repo
+- **README candidate:** [x] accepted example  [x] rejected/changed example
