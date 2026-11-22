@@ -193,7 +193,7 @@ with Swagger UI at `/docs`.
 | `GET /api/datasets/:datasetId/configurations/default` | The default config | called on first load |
 | `GET /api/datasets/:datasetId/configurations?scope=` | List configs visible to the caller | `scope`: `all` (default: system + published + own) \| `system` \| `mine` (401 without identity) \| `published` (all published). Returns `{ items: ConfigurationSummary[] }` without `body` |
 | `GET /api/configurations/:id` | Full config | 404 if private and caller isn't the owner (we don't reveal that it exists). A malformed or unknown `X-User-Id` → 401 on any route |
-| `POST /api/datasets/:datasetId/configurations` | Create a custom config | body `{ name, description?, body }` → `201` + `Location` header. Always `private` |
+| `POST /api/datasets/:datasetId/configurations` | Create a custom config | body `{ name, description?, body }` → `201` + `Location` header. Always `private`, owned by the caller. 400 malformed or extra keys, 401 no identity, 404 dataset, 409 duplicate name, 422 fields don't fit the dataset |
 | `POST /api/configurations/:id/publish` | Publish own config | owner only (`403` otherwise), idempotent, sets `published_at` |
 
 Visibility rules, enforced in the **service layer** and not in routes:

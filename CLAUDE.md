@@ -22,7 +22,7 @@ pnpm monorepo (Node >= 22.18, pnpm 12 pinned via `packageManager`):
 - `apps/web`: the starter (Vite + React 19 + TS), moved here unchanged. **Working.**
 - `apps/api`: Fastify 5 + Zod (`fastify-type-provider-zod`) on PostgreSQL. **Scaffold
   working** (#5): `/health` (with a DB check), OpenAPI 3.1 + Swagger UI at `/docs`
-  (`/docs/json`), and RFC 7807 errors. Drizzle schema, migrations and seed added in #6. Read endpoints in #7. Create (#8) and publish (#15) come next.
+  (`/docs/json`), and RFC 7807 errors. Drizzle schema, migrations and seed added in #6. Read endpoints in #7, create in #8. Publish (#15) comes next.
   **Runs on Node's native TypeScript type stripping**: no build step and no tsx
   (`node --watch src/server.ts`). Its tsconfig therefore enforces `erasableSyntaxOnly`
   (no enums or parameter properties) and `verbatimModuleSyntax` (use `import type`).
@@ -166,6 +166,19 @@ Layering in `apps/api/src`:
   - `published` = all published, including the caller's own
   - `mine` = needs identity, otherwise 401
   - Lists return `{ items: Summary[] }` without `body`, ordered: default, system, then newest.
+- **Create** (`POST …/configurations`) needs an identity (401 otherwise). The server sets
+  everything except `name`, `description` and `body`: always `private`, owned by the
+  caller, never the default.
+  - The request is a strict object, so `visibility`, `isDefault` or `ownerId` → **400**
+    (no mass assignment).
+  - A structurally bad config → **400**, from the route schema.
+  - Valid shape but unknown or non-numeric fields → **422**, from the service checking
+    against `datasets.fields`.
+  - A duplicate name per owner+dataset → **409**. This is caught from the DB unique
+    constraint (no check-then-insert race).
+  - Error paths are request-relative in all cases (`body.name`,
+    `body.body.symbolConfig.size.field`), so the web form can map both 400s and 422s
+    onto fields.
 - Exactly one default config per dataset (partial unique index), and it must be `system`.
 - Configurations are immutable (update and delete aren't in scope), so publishing a
   config can't change what others already use.

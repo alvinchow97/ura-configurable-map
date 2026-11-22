@@ -4,6 +4,7 @@ import { problemSchema } from "../errors.ts";
 import { identityHeadersSchema } from "../plugins/identity.ts";
 import {
   configurationResponseSchema,
+  createConfigurationRequestSchema,
   configurationSummarySchema,
   LIST_SCOPES,
 } from "../schemas/configuration.ts";
@@ -16,7 +17,7 @@ const datasetParams = z.object({
 /**
  * HTTP layer only: parse and validate input, call the service, shape output. Rules
  * (visibility, ownership) live in the service.
- * #8 adds POST create and #15 adds POST publish to this plugin.
+ * #15 adds POST publish to this plugin.
  */
 export const configurationRoutes: FastifyPluginAsyncZod<{ service: ConfigurationService }> = async (
   app,
@@ -64,6 +65,44 @@ export const configurationRoutes: FastifyPluginAsyncZod<{ service: Configuration
     async (request) => ({
       items: await service.list(request.params.datasetId, request.query.scope, request.user),
     }),
+  );
+
+  app.post(
+    "/datasets/:datasetId/configurations",
+    {
+      schema: {
+        tags: ["configurations"],
+        summary: "Create a custom configuration",
+        description: [
+          "Saves a new **private** configuration owned by the caller (`X-User-Id` required).",
+          "Publish it separately to share it.",
+          "",
+          "- **400**: the request is malformed (wrong shape, extra keys, bad colours, unsorted stops…)",
+          "- **401**: no or unknown `X-User-Id`",
+          "- **404**: unknown dataset",
+          "- **409**: the caller already has a configuration with this name for the dataset",
+          "- **422**: well-formed, but references fields the dataset doesn't have (or non-numeric ramp fields)",
+        ].join("\n"),
+        params: datasetParams,
+        headers: identityHeadersSchema,
+        body: createConfigurationRequestSchema,
+        response: {
+          201: configurationResponseSchema,
+          400: problemSchema,
+          401: problemSchema,
+          404: problemSchema,
+          409: problemSchema,
+          422: problemSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const created = await service.create(request.params.datasetId, request.body, request.user);
+      return reply
+        .status(201)
+        .header("location", `/api/configurations/${created.id}`)
+        .send(created);
+    },
   );
 
   app.get(
