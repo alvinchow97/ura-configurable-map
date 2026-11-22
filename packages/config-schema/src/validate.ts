@@ -66,7 +66,8 @@ export const validateConfiguration = (
 export const formatIssues = (error: z.ZodError): ConfigurationIssue[] =>
   error.issues.map((issue) => ({ path: formatPath(issue.path), message: issue.message }));
 
-const formatPath = (path: readonly PropertyKey[]): string =>
+/** Formats an issue path like ["a", "b", 1, "c"] as "a.b[1].c". */
+export const formatPath = (path: readonly PropertyKey[]): string =>
   path.reduce<string>(
     (acc, key) =>
       typeof key === "number" ? `${acc}[${key}]` : acc ? `${acc}.${String(key)}` : String(key),

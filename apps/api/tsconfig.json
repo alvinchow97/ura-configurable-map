@@ -1,4 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src"]
+  "compilerOptions": {
+    "types": ["node"],
+    // The API runs on Node's native type stripping (no build step, no tsx). That only
+    // supports erasable syntax: no enums, namespaces or constructor parameter properties.
+    "erasableSyntaxOnly": true,
+    // Type-only imports must say `import type`, so stripping leaves no dangling imports.
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src", "test"]
 }

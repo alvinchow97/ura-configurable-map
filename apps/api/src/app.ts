@@ -1,0 +1,45 @@
+import Fastify, { type FastifyServerOptions } from "fastify";
+import {
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from "fastify-type-provider-zod";
+import type pg from "pg";
+import type { Config } from "./config.ts";
+import { createPool, registerDatabase } from "./plugins/database.ts";
+import { registerErrorHandling } from "./plugins/error-handler.ts";
+import { registerOpenApi } from "./plugins/openapi.ts";
+import { healthRoutes } from "./routes/health.ts";
+
+export type BuildAppOptions = {
+  config: Pick<Config, "DATABASE_URL" | "LOG_LEVEL">;
+  /** Inject a pool (tests). Defaults to one created from config.DATABASE_URL. */
+  pool?: pg.Pool;
+  logger?: FastifyServerOptions["logger"];
+};
+
+/**
+ * Builds the Fastify app without listening, so tests can use app.inject() and server.ts
+ * stays a thin entrypoint. Layering (see docs/architecture.md §3):
+ * routes (HTTP + schemas) → services (business rules) → repositories (DB), wired here.
+ */
+export const buildApp = async ({ config, pool, logger }: BuildAppOptions) => {
+  const app = Fastify({
+    logger: logger ?? { level: config.LOG_LEVEL },
+  }).withTypeProvider<ZodTypeProvider>();
+
+  // Zod schemas on routes do request validation and response serialization.
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  registerErrorHandling(app);
+  registerDatabase(app, pool ?? createPool(config.DATABASE_URL));
+  await registerOpenApi(app);
+
+  await app.register(healthRoutes);
+  // #7/#8: configuration routes are registered here under the /api prefix.
+
+  return app;
+};
+
+export type App = Awaited<ReturnType<typeof buildApp>>;

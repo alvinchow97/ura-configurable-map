@@ -18,16 +18,24 @@ When you depart from a decision, update the decision log in the same PR.
 
 ## Current state vs. target
 
-pnpm monorepo (Node >= 22, pnpm 12 pinned via `packageManager`):
+pnpm monorepo (Node >= 22.18, pnpm 12 pinned via `packageManager`):
 - `apps/web`: the starter (Vite + React 19 + TS), moved here unchanged. **Working.**
-- `apps/api`: Fastify + Zod + Drizzle on PostgreSQL via Docker Compose. **Placeholder** until #5/#6.
+- `apps/api`: Fastify 5 + Zod (`fastify-type-provider-zod`) on PostgreSQL. **Scaffold
+  working** (#5): `/health` (with a DB check), OpenAPI 3.1 + Swagger UI at `/docs`
+  (`/docs/json`), and RFC 7807 errors. Drizzle and the schema come in #6, routes in #7/#8.
+  **Runs on Node's native TypeScript type stripping**: no build step and no tsx
+  (`node --watch src/server.ts`). Its tsconfig therefore enforces `erasableSyntaxOnly`
+  (no enums or parameter properties) and `verbatimModuleSyntax` (use `import type`).
 - `packages/config-schema`: the shared Zod `Configuration` schema, the single source of
   truth for TS types, API validation and OpenAPI. **Working** (#4). Consumed as
   TypeScript source (`exports` → `src/index.ts`, no build step). Workspace imports use
   explicit `.ts` extensions (`allowImportingTsExtensions` in the base tsconfig).
 
-Tests use **Vitest**. `pnpm test` runs each package's `test` script if it has one, so
-packages opt in as tests land. Today only `packages/config-schema` has tests.
+Tests use **Vitest**. `pnpm test` runs each package's `test` script if it has one.
+- `packages/config-schema`: unit tests.
+- `apps/api`: integration tests that call `buildApp()` and `app.inject()` against a
+  **real Postgres** (`TEST_DATABASE_URL`, defaulting to the compose `configmap_test`
+  database). Run `pnpm db:up` first. CI provides its own Postgres service.
 
 ## Commands
 
@@ -35,7 +43,9 @@ Run from the repo root.
 
 ```bash
 pnpm install
-pnpm dev              # web dev server (Vite, http://localhost:5173)
+pnpm dev              # web (Vite, :5173) + API (:3000, /docs) in parallel
+pnpm dev:web          # web only
+pnpm dev:api          # API only (node --watch; loads ../../.env if present)
 pnpm build            # build every package that has a build script
 pnpm typecheck        # tsc in every package
 pnpm test             # each package's test script (--if-present)
@@ -43,6 +53,7 @@ pnpm lint             # ESLint flat config (eslint.config.js), whole repo
 pnpm format           # Prettier write (format:check to verify)
 pnpm check            # typecheck + lint + format:check: run before every push
 pnpm --filter @configurable-map/web <script>   # run one package's script
+pnpm --filter @configurable-map/api exec vitest run -t "health"   # run a single test by name
 
 pnpm db:up            # start Postgres 16 (docker compose) and wait until healthy
 pnpm db:down          # stop it; data is kept in the configurable-map_pgdata volume
@@ -123,8 +134,18 @@ Tooling notes:
   config can't change what others already use.
 - Identity is a **stub `X-User-Id` header**, isolated in one Fastify plugin so it can be
   replaced with real auth. It is not secure; don't build features that assume it is.
-- Errors are RFC 7807 `application/problem+json`. OpenAPI is generated from the Zod
-  schemas and served at `/docs`.
+- Errors are RFC 7807 `application/problem+json`, handled centrally in
+  `apps/api/src/plugins/error-handler.ts`:
+  - **400** = the request fails its Zod route schema, with `errors: [{ path: "body.x[1]", message }]`
+  - **`ProblemError`** = throw it from services for 403/404/409/422
+  - **422** = well-formed but breaks domain rules (e.g. an unknown field)
+  - anything else = a logged, generic 500 that never leaks details
+- OpenAPI is generated from the Zod route schemas: give every route `tags`, `summary` and
+  `response` schemas so `/docs` stays complete. Routes are Zod-typed
+  (`FastifyPluginAsyncZod`).
+- `buildApp()` (`apps/api/src/app.ts`) wires everything without listening.
+  `src/server.ts` is only the entrypoint (env config via `loadConfig()`, listen, graceful
+  shutdown). The pg pool is `app.db`. #6 puts Drizzle on that same pool.
 
 ## Repo notes
 
