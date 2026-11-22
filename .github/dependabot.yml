@@ -4,6 +4,7 @@
 # Policy (#34): group, don't block.
 #  - All minor and patch updates arrive as ONE grouped PR.
 #  - @arcgis/* packages are always updated together (any update type), so they never drift.
+#  - vite + @vitejs/* likewise: their majors depend on each other.
 #  - Other majors still arrive as individual PRs, to review on their own merits or close.
 #  - No blanket "ignore majors": ignore rules also suppress *security* updates.
 # Merge a Dependabot PR only when its CI is green.
@@ -19,6 +20,10 @@ updates:
       # A dependency goes into the first group it matches, so arcgis comes first.
       arcgis:
         patterns: ["@arcgis/*", "@esri/*"]
+      # Vite and its React plugin share major versions (plugin-react 6 needs Vite 8), so
+      # they must move together (#38).
+      vite:
+        patterns: ["vite", "@vitejs/*"]
       minor-and-patch:
         update-types: ["minor", "patch"]
     ignore:

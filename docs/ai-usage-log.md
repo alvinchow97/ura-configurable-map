@@ -253,3 +253,32 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - Not verifiable before merge: whether GitHub accepts the new `dependabot.yml`. Check
     the Dependabot status in the repo's Insights → Dependency graph after merging.
 - **README candidate:** [ ] accepted example  [x] rejected/changed example
+
+### AI-008 — Vite 8 + @vitejs/plugin-react 6 upgrade
+- **Date:** 2026-11-22
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #38
+- **Task:** Dependabot split a coupled upgrade into PRs #37 (Vite 8) and #32
+  (plugin-react 6). Replace them with one combined upgrade.
+- **Output kept:**
+  - `apps/web/package.json` and the lockfile
+  - a `vite` group in `.github/dependabot.yml`, and the `CLAUDE.md` tooling notes
+- **Accepted:**
+  - Upgrading both together, with a Dependabot group so future majors also arrive together
+  - Letting Dependabot auto-close #32 and #37 once this merges, instead of closing them by hand
+- **Changed / rejected:**
+  - CI on #37 alone was **green**, but the AI checked the peer ranges: plugin-react 4.7
+    supports Vite ≤ 7 only. A green build doesn't prove that combination is supported,
+    so #37 wasn't merged on its own.
+  - The AI kept the old CI heap flag rather than removing it in the same PR, to keep the
+    change focused. It's flagged as a likely-unnecessary follow-up.
+- **Verification:**
+  - Peer ranges checked on npm. The install produced no peer warnings.
+  - `pnpm check`, 30 tests and `pnpm build` pass. The build dropped from about 11s to
+    about 1s (Rolldown), with about 1.4 GB peak resident memory.
+  - Browser, dev server: blank map on the very first load while Vite pre-bundled the
+    ArcGIS SDK, then a full render after about 20s (1,148 rows, colour and size,
+    legend, 2 columns). The AI waited and re-checked instead of assuming a regression.
+  - Browser, production build via `vite preview`: renders correctly, with no failed
+    requests and no console errors.
+- **README candidate:** [ ] accepted example  [x] rejected/changed example
