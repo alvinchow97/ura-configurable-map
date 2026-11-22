@@ -58,3 +58,9 @@ export class ProblemError extends Error {
     this.type = init.type ?? "about:blank";
   }
 }
+
+export const notFound = (detail: string) =>
+  new ProblemError({ status: 404, title: "Not Found", detail });
+
+export const unauthorized = (detail: string) =>
+  new ProblemError({ status: 401, title: "Unauthorized", detail });

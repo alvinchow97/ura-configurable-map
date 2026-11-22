@@ -22,7 +22,7 @@ pnpm monorepo (Node >= 22.18, pnpm 12 pinned via `packageManager`):
 - `apps/web`: the starter (Vite + React 19 + TS), moved here unchanged. **Working.**
 - `apps/api`: Fastify 5 + Zod (`fastify-type-provider-zod`) on PostgreSQL. **Scaffold
   working** (#5): `/health` (with a DB check), OpenAPI 3.1 + Swagger UI at `/docs`
-  (`/docs/json`), and RFC 7807 errors. Drizzle schema, migrations and seed added in #6. Routes come in #7/#8.
+  (`/docs/json`), and RFC 7807 errors. Drizzle schema, migrations and seed added in #6. Read endpoints in #7. Create (#8) and publish (#15) come next.
   **Runs on Node's native TypeScript type stripping**: no build step and no tsx
   (`node --watch src/server.ts`). Its tsconfig therefore enforces `erasableSyntaxOnly`
   (no enums or parameter properties) and `verbatimModuleSyntax` (use `import type`).
@@ -148,15 +148,33 @@ Tooling notes:
   registered by side-effect imports in `App.tsx`. Their JSX types come from the
   `/// <reference types="@arcgis/map-components/types/react" />` line in `apps/web/src/main.tsx`.
 
-## Planned backend rules (enforce in the service layer, not routes)
+## Backend rules (enforced in the service layer, not routes)
+
+Layering in `apps/api/src`:
+- `routes/` is HTTP only: Zod params, query, headers and responses, plus OpenAPI metadata.
+- `services/` holds the rules. They throw `ProblemError`s.
+- `repositories/` is Drizzle queries only, with no rules.
+- DTO and response schemas live in `schemas/`.
+- Everything is wired by hand in `app.ts`, which is the composition root.
 
 - Visibility is `system` (everyone, no owner), `private` (owner only) or `published`
   (everyone). A non-owner asking for someone else's private config gets **404**, not 403.
+  This is `canRead()` in `services/configuration-service.ts`.
+- List `scope`:
+  - `all` (default) = system + published + the caller's own
+  - `system`
+  - `published` = all published, including the caller's own
+  - `mine` = needs identity, otherwise 401
+  - Lists return `{ items: Summary[] }` without `body`, ordered: default, system, then newest.
 - Exactly one default config per dataset (partial unique index), and it must be `system`.
 - Configurations are immutable (update and delete aren't in scope), so publishing a
   config can't change what others already use.
-- Identity is a **stub `X-User-Id` header**, isolated in one Fastify plugin so it can be
-  replaced with real auth. It is not secure; don't build features that assume it is.
+- Identity is a **stub `X-User-Id` header** (`plugins/identity.ts`), resolved to
+  `request.user` (`User | null`):
+  - no header = anonymous
+  - a malformed or unknown id = **401**, never a silent fallback to anonymous
+  - It is not secure, so don't build features that assume it is. Only `request.user` is
+    read elsewhere, so real auth replaces just this hook.
 - Errors are RFC 7807 `application/problem+json`, handled centrally in
   `apps/api/src/plugins/error-handler.ts`:
   - **400** = the request fails its Zod route schema, with `errors: [{ path: "body.x[1]", message }]`

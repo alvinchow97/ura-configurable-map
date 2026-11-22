@@ -363,3 +363,38 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - The drift check passes when in sync and fails on a simulated schema change.
 - **README candidate:** [ ] accepted example  [x] rejected/changed example (the
   `git clean` mistake is a candid "how I verified / what went wrong" example)
+
+### AI-011 — Read endpoints and visibility rules
+- **Date:** 2026-11-22
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #7
+- **Task:** `GET` the default config, one config by id (404 for others' private
+  configs) and lists with `scope`, plus the layering for all the API work that follows.
+- **Output kept:**
+  - `apps/api/src/{routes/configurations,services/configuration-service,repositories/*,schemas/configuration,plugins/identity}.ts`
+    and the `app.ts` wiring
+  - 20 new integration tests
+  - the `CLAUDE.md` backend-rules section, and the architecture §5 table
+- **Accepted:**
+  - Layering: routes (HTTP and schemas only), services (rules), repositories (queries
+    only), wired by hand in `app.ts` with no DI container
+  - The visibility rule as one pure function, `canRead()`, with 404 rather than 403 so
+    private ids can't be probed
+  - List ordering: default, system, then newest. Lists use an `{ items }` envelope (room
+    for paging later) and omit `body`.
+  - Malformed or unknown `X-User-Id` is a 401 rather than a silent fallback to anonymous
+- **Changed / rejected:**
+  - **Scope moved earlier:** #7's rules need to know the caller, so the identity hook
+    (resolving `X-User-Id` to `request.user`) landed here instead of in #14. #14 keeps
+    the web user switcher, `/api/users`, and requiring identity on writes.
+  - `scope=published` includes the caller's own published configs. The web "Shared"
+    group can filter out the caller's own, which keeps the API simple.
+- **Verification:**
+  - 50 API tests pass against real Postgres (20 new). They cover each scope for
+    anonymous, Alice and Bob; private configs hidden as 404s that look the same as
+    missing ones; 400/401/404 problems; and OpenAPI paths and the header parameter.
+  - **Mutation check:** making `canRead()` always true and dropping the anonymous filter
+    made exactly the 3 matching tests fail. Restored afterwards.
+  - Ran the API against the dev DB: the default config, the list and a `scope=mine` 401
+    behaved as expected, and Swagger shows the new configurations section.
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example
