@@ -63,6 +63,16 @@ jobs:
       - name: Format
         run: pnpm format:check
 
+      # Fails if src/db/schema.ts changed without a committed migration (`pnpm db:generate`).
+      - name: Migrations up to date
+        run: |
+          pnpm --filter @configurable-map/api exec drizzle-kit generate
+          if [ -n "$(git status --porcelain -- apps/api/drizzle)" ]; then
+            git status --porcelain -- apps/api/drizzle
+            echo "::error::Schema changed without a migration. Run 'pnpm db:generate' and commit apps/api/drizzle."
+            exit 1
+          fi
+
       - name: Test
         run: pnpm test
 

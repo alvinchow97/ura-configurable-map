@@ -1,0 +1,282 @@
+[
+  {
+    "name": "FID",
+    "type": "esriFieldTypeOID",
+    "alias": "FID"
+  },
+  {
+    "name": "Tree_ID",
+    "type": "esriFieldTypeInteger",
+    "alias": "Tree_ID"
+  },
+  {
+    "name": "Collected",
+    "type": "esriFieldTypeDate",
+    "alias": "Collected"
+  },
+  {
+    "name": "Crew",
+    "type": "esriFieldTypeString",
+    "alias": "Crew"
+  },
+  {
+    "name": "Status",
+    "type": "esriFieldTypeString",
+    "alias": "Status"
+  },
+  {
+    "name": "Spp_Code",
+    "type": "esriFieldTypeString",
+    "alias": "Spp_Code"
+  },
+  {
+    "name": "Land_Use",
+    "type": "esriFieldTypeString",
+    "alias": "Land_Use"
+  },
+  {
+    "name": "Ht_DBH_ft",
+    "type": "esriFieldTypeDouble",
+    "alias": "Ht_DBH_ft"
+  },
+  {
+    "name": "DBH1",
+    "type": "esriFieldTypeInteger",
+    "alias": "DBH1"
+  },
+  {
+    "name": "DBH2",
+    "type": "esriFieldTypeInteger",
+    "alias": "DBH2"
+  },
+  {
+    "name": "DBH3",
+    "type": "esriFieldTypeInteger",
+    "alias": "DBH3"
+  },
+  {
+    "name": "DBH4",
+    "type": "esriFieldTypeInteger",
+    "alias": "DBH4"
+  },
+  {
+    "name": "DBH5",
+    "type": "esriFieldTypeInteger",
+    "alias": "DBH5"
+  },
+  {
+    "name": "DBH6",
+    "type": "esriFieldTypeString",
+    "alias": "DBH6"
+  },
+  {
+    "name": "Height",
+    "type": "esriFieldTypeInteger",
+    "alias": "Height"
+  },
+  {
+    "name": "Live_Top",
+    "type": "esriFieldTypeInteger",
+    "alias": "Live_Top"
+  },
+  {
+    "name": "Crown_Base",
+    "type": "esriFieldTypeInteger",
+    "alias": "Crown_Base"
+  },
+  {
+    "name": "Width_NS",
+    "type": "esriFieldTypeInteger",
+    "alias": "Width_NS"
+  },
+  {
+    "name": "Width_EW",
+    "type": "esriFieldTypeInteger",
+    "alias": "Width_EW"
+  },
+  {
+    "name": "Cn_Missing",
+    "type": "esriFieldTypeInteger",
+    "alias": "Cn_Missing"
+  },
+  {
+    "name": "Cn_DieBack",
+    "type": "esriFieldTypeInteger",
+    "alias": "Cn_DieBack"
+  },
+  {
+    "name": "CLE",
+    "type": "esriFieldTypeInteger",
+    "alias": "CLE"
+  },
+  {
+    "name": "Tree_Site",
+    "type": "esriFieldTypeString",
+    "alias": "Tree_Site"
+  },
+  {
+    "name": "Tree_Age",
+    "type": "esriFieldTypeString",
+    "alias": "Tree_Age"
+  },
+  {
+    "name": "Notes",
+    "type": "esriFieldTypeString",
+    "alias": "Notes"
+  },
+  {
+    "name": "Cmn_Name",
+    "type": "esriFieldTypeString",
+    "alias": "Cmn_Name"
+  },
+  {
+    "name": "Sci_Name",
+    "type": "esriFieldTypeString",
+    "alias": "Sci_Name"
+  },
+  {
+    "name": "GroundArea",
+    "type": "esriFieldTypeInteger",
+    "alias": "GroundArea"
+  },
+  {
+    "name": "Condition",
+    "type": "esriFieldTypeString",
+    "alias": "Condition"
+  },
+  {
+    "name": "Leaf_Area",
+    "type": "esriFieldTypeInteger",
+    "alias": "Leaf_Area"
+  },
+  {
+    "name": "Leaf_Bmass",
+    "type": "esriFieldTypeInteger",
+    "alias": "Leaf_Bmass"
+  },
+  {
+    "name": "LAI",
+    "type": "esriFieldTypeDouble",
+    "alias": "LAI"
+  },
+  {
+    "name": "C_Storage",
+    "type": "esriFieldTypeInteger",
+    "alias": "C_Storage"
+  },
+  {
+    "name": "C_Seq",
+    "type": "esriFieldTypeInteger",
+    "alias": "C_Seq"
+  },
+  {
+    "name": "S_Value",
+    "type": "esriFieldTypeString",
+    "alias": "S_Value"
+  },
+  {
+    "name": "Street",
+    "type": "esriFieldTypeString",
+    "alias": "Street"
+  },
+  {
+    "name": "Native",
+    "type": "esriFieldTypeString",
+    "alias": "Native"
+  },
+  {
+    "name": "CO_Rmvd",
+    "type": "esriFieldTypeDouble",
+    "alias": "CO_Rmvd"
+  },
+  {
+    "name": "O3_Rmvd",
+    "type": "esriFieldTypeDouble",
+    "alias": "O3_Rmvd"
+  },
+  {
+    "name": "NO2_Rmvd",
+    "type": "esriFieldTypeDouble",
+    "alias": "NO2_Rmvd"
+  },
+  {
+    "name": "PM10_Rmvd",
+    "type": "esriFieldTypeDouble",
+    "alias": "PM10_Rmvd"
+  },
+  {
+    "name": "SO2_Rmvd",
+    "type": "esriFieldTypeDouble",
+    "alias": "SO2_Rmvd"
+  },
+  {
+    "name": "PM2p5_Rmvd",
+    "type": "esriFieldTypeDouble",
+    "alias": "PM2p5_Rmvd"
+  },
+  {
+    "name": "CO_RVlu",
+    "type": "esriFieldTypeDouble",
+    "alias": "CO_RVlu"
+  },
+  {
+    "name": "O3_Rvlu",
+    "type": "esriFieldTypeDouble",
+    "alias": "O3_Rvlu"
+  },
+  {
+    "name": "NO2_Rvlu",
+    "type": "esriFieldTypeDouble",
+    "alias": "NO2_Rvlu"
+  },
+  {
+    "name": "PM10_Rvlu",
+    "type": "esriFieldTypeDouble",
+    "alias": "PM10_Rvlu"
+  },
+  {
+    "name": "SO2_Rvlu",
+    "type": "esriFieldTypeInteger",
+    "alias": "SO2_Rvlu"
+  },
+  {
+    "name": "PM2p5_RVlu",
+    "type": "esriFieldTypeDouble",
+    "alias": "PM2p5_RVlu"
+  },
+  {
+    "name": "Isoprene_E",
+    "type": "esriFieldTypeDouble",
+    "alias": "Isoprene_E"
+  },
+  {
+    "name": "Monoterp_E",
+    "type": "esriFieldTypeDouble",
+    "alias": "Monoterp_E"
+  },
+  {
+    "name": "Vocs_E",
+    "type": "esriFieldTypeDouble",
+    "alias": "Vocs_E"
+  },
+  {
+    "name": "Dedication",
+    "type": "esriFieldTypeString",
+    "alias": "Dedication"
+  },
+  {
+    "name": "Longitude",
+    "type": "esriFieldTypeDouble",
+    "alias": "Longitude"
+  },
+  {
+    "name": "Latitude",
+    "type": "esriFieldTypeDouble",
+    "alias": "Latitude"
+  },
+  {
+    "name": "Crown_Height",
+    "type": "esriFieldTypeDouble",
+    "alias": "Crown_Height"
+  }
+]
