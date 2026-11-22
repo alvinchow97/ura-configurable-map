@@ -435,3 +435,46 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     smoke-test row was then deleted from the dev DB.
 - **README candidate:** [ ] accepted example  [x] rejected/changed example (400 vs
   422 interpretation of the issue)
+
+### AI-013 — Web API client; load the default configuration on startup
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #9
+- **Task:** A typed API client with TanStack Query, loading the default configuration on
+  startup, applying it in a `useEffect` (not the ref callback), and loading and error
+  states.
+- **Output kept:**
+  - `apps/web/src/api/{client,queries}.ts` (with 10 unit tests), `components/StatusBar.tsx`,
+    `config.ts`, and `map/configure.ts` (moved)
+  - the reworked `App.tsx`, the Vite `/api` proxy, and the shared contract
+    `packages/config-schema/src/api.ts` (moved from the API)
+  - decision D12, and the `CLAUDE.md` web notes
+- **Accepted:**
+  - **The shared HTTP contract:** response and request schemas moved into the shared
+    package. The API re-exports them, and the web uses them as types only. No codegen and
+    no duplicated types (D12).
+  - The Vite dev proxy instead of CORS
+  - A single `ApiError` for problem, HTTP and network failures
+  - No retries on 4xx
+  - Query keys kept in one factory, ready for invalidation after a save (#13)
+  - The table element held in state, so the effect re-runs when either the config or the
+    table arrives
+- **Changed / rejected:**
+  - Two changes after looking at the browser:
+    - With the API down, the dev proxy returns **502**, and the first message ("HTTP 502")
+      wasn't helpful. 502/503/504 now read "API unavailable … Is it running?"
+    - The longer text then wrapped and crowded the header, so the bar shows the short
+      title and the full detail on hover.
+  - The web TypeScript target was raised from ES2020 to ES2022 (as the type check
+    required for `Array.at` in tests). ArcGIS already needs modern browsers.
+- **Verification:**
+  - Moving the contract kept all 67 API tests passing.
+  - 10 web client tests cover URLs, encoding, the header, POST JSON, problem parsing,
+    non-problem errors, 502–504, network errors and aborts.
+  - Browser, API up: the header shows "Standard view (default)", the table has the seeded
+    **7 columns** (proving the config came from the API, not the starter's hard-coded 2),
+    and the API log shows the proxied request.
+  - Browser, API down: an "API unavailable" banner with Retry, and the map still usable.
+    After restarting the API, **Retry** applied the config without a reload.
+- **README candidate:** [ ] accepted example  [x] rejected/changed example (UX fix after
+  browser testing)

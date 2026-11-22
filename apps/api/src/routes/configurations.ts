@@ -5,7 +5,7 @@ import { identityHeadersSchema } from "../plugins/identity.ts";
 import {
   configurationResponseSchema,
   createConfigurationRequestSchema,
-  configurationSummarySchema,
+  configurationListResponseSchema,
   LIST_SCOPES,
 } from "../schemas/configuration.ts";
 import type { ConfigurationService } from "../services/configuration-service.ts";
@@ -55,7 +55,7 @@ export const configurationRoutes: FastifyPluginAsyncZod<{ service: Configuration
         querystring: z.object({ scope: z.enum(LIST_SCOPES).default("all") }),
         headers: identityHeadersSchema,
         response: {
-          200: z.object({ items: z.array(configurationSummarySchema) }),
+          200: configurationListResponseSchema,
           400: problemSchema,
           401: problemSchema,
           404: problemSchema,

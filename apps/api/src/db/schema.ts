@@ -1,4 +1,4 @@
-import type { Configuration, DatasetField } from "@configurable-map/config-schema";
+import type { Configuration, DatasetField, Visibility } from "@configurable-map/config-schema";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -49,8 +49,7 @@ export const datasets = pgTable(
   ],
 );
 
-export const VISIBILITIES = ["system", "private", "published"] as const;
-export type Visibility = (typeof VISIBILITIES)[number];
+export { VISIBILITIES, type Visibility } from "@configurable-map/config-schema";
 
 /**
  * Saved configurations. Immutable: no update or delete in scope, so a published
