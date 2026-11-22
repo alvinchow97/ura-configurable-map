@@ -64,7 +64,7 @@ Tooling notes:
   `noUncheckedSideEffectImports`: `apps/web/src/vite-env.d.ts` (the `vite/client` types) is
   what lets `import "./index.css"` typecheck.
 - Dependabot (`.github/dependabot.yml`) groups all minor and patch updates into one PR and
-  always groups `@arcgis/*` together. Other majors arrive as separate PRs. Merge a
+  always groups `@arcgis/*` (and `vite` + `@vitejs/*`) together. Other majors arrive as separate PRs. Merge a
   Dependabot PR only when its CI is green.
 - pnpm 12 **fails the install** when a dependency's install script is neither allowed nor
   denied. Record new ones in `allowBuilds` in `pnpm-workspace.yaml` with
@@ -74,9 +74,14 @@ Tooling notes:
   every PR and on pushes to main, on the Node version in `.nvmrc`. It provides a Postgres
   16 service and sets `TEST_DATABASE_URL`, so integration tests need no extra wiring.
   Actions are pinned to commit SHAs, and Dependabot bumps them.
-- `vite build` needs about 2 GB+ of heap because of the ArcGIS SDK. CI sets
-  `NODE_OPTIONS=--max-old-space-size=4096` on the build step. Do the same locally if a
-  build runs out of memory.
+- Vite 8 bundles with **Rolldown** (Rust): `vite build` takes about 1s and peaks at about 1.4 GB,
+  mostly native memory. CI still sets `NODE_OPTIONS=--max-old-space-size=4096` on the build
+  step, from the Vite 6/Rollup days when the ArcGIS bundle hit Node's default heap. It's
+  probably unnecessary now.
+- The **first** `pnpm dev` load after a dependency change can show a blank map for about
+  20s while Vite pre-bundles the ArcGIS SDK. Wait before assuming it's broken.
+- `vite` and `@vitejs/plugin-react` must move together (plugin-react 6 needs Vite 8).
+  Dependabot groups them.
 
 ## Architecture: what needs several files to understand
 
