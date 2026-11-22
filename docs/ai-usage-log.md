@@ -398,3 +398,40 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - Ran the API against the dev DB: the default config, the list and a `scope=mine` 401
     behaved as expected, and Swagger shows the new configurations section.
 - **README candidate:** [ ] accepted example  [ ] rejected/changed example
+
+### AI-012 — Create custom configuration endpoint
+- **Date:** 2026-11-22
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #8
+- **Task:** `POST` a custom configuration: validated, always private and owned by the
+  caller, `201` + `Location`, 409 on a duplicate name, 422 on an invalid config.
+- **Output kept:**
+  - `services/configuration-service.ts` (`create`), repository `insert`,
+    `findDatasetFields` and `isUniqueViolation`
+  - `schemas/configuration.ts` (strict create request), the `POST` route, and 17 new tests
+  - the `CLAUDE.md` rules and the architecture §5 row
+- **Accepted:**
+  - **400 vs 422 split** (kept from #5): a malformed request or config shape is a 400
+    from the route schema. A well-formed config that doesn't fit the dataset's fields is
+    a 422 from the service. Both use request-relative error paths.
+  - A **strict request object**, so `visibility`, `isDefault` or `ownerId` in the payload
+    is a 400. This prevents mass assignment.
+  - Duplicate names are caught from the DB unique constraint (SQLSTATE 23505), not
+    checked before inserting, so concurrent requests can't race.
+- **Changed / rejected:**
+  - The issue text says "422 on invalid config". The AI kept 400 for structural problems
+    and 422 only for dataset-specific ones, to stay consistent with the convention set in #5.
+  - **AI mistake in a test, caught by the test run:** the anonymous-caller test passed
+    `undefined`, which triggered the helper's `ALICE` default, so the request wasn't
+    anonymous. Fixed by using `null` for anonymous.
+- **Verification:**
+  - 67 API tests pass against real Postgres (17 new): the create/reopen/hidden flow,
+    trimming, 401, 404, 409 (including names with extra spaces, and the same name for
+    another user), 400 paths, server-owned fields rejected, 422 paths, rejected configs
+    not stored, and the OpenAPI responses.
+  - **Mutation check:** skipping semantic validation and disabling the 409 mapping made
+    exactly the 3 matching tests fail. Restored afterwards.
+  - Ran the API: 201 + `Location`, 409, 422 with a path, and the config reopened. The
+    smoke-test row was then deleted from the dev DB.
+- **README candidate:** [ ] accepted example  [x] rejected/changed example (400 vs
+  422 interpretation of the issue)

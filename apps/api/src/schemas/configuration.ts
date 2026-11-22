@@ -29,6 +29,24 @@ export const configurationResponseSchema = configurationSummarySchema
   })
   .meta({ id: "Configuration" });
 
+/**
+ * Create request. A strict object: anything other than name, description and body
+ * (e.g. `visibility`, `isDefault`, `ownerId`) is rejected with a 400 rather than ignored,
+ * so clients can't assume they set it. Server-owned fields aren't client-settable.
+ */
+export const createConfigurationRequestSchema = z
+  .strictObject({
+    name: z
+      .string()
+      .trim()
+      .min(1, "Name is required")
+      .max(100, "Name must be at most 100 characters")
+      .describe("Unique per user and dataset"),
+    description: z.string().trim().max(500, "Description must be at most 500 characters").nullish(),
+    body: configurationSchema,
+  })
+  .meta({ id: "CreateConfigurationRequest" });
+
 export const LIST_SCOPES = ["all", "system", "mine", "published"] as const;
 export type ListScope = (typeof LIST_SCOPES)[number];
 
