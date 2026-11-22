@@ -6,10 +6,16 @@ import {
 } from "fastify-type-provider-zod";
 import type pg from "pg";
 import type { Config } from "./config.ts";
+import { createDb } from "./db/client.ts";
 import { createPool, registerDatabase } from "./plugins/database.ts";
 import { registerErrorHandling } from "./plugins/error-handler.ts";
+import { registerIdentity } from "./plugins/identity.ts";
 import { registerOpenApi } from "./plugins/openapi.ts";
+import { createConfigurationRepository } from "./repositories/configuration-repository.ts";
+import { createUserRepository } from "./repositories/user-repository.ts";
+import { configurationRoutes } from "./routes/configurations.ts";
 import { healthRoutes } from "./routes/health.ts";
+import { createConfigurationService } from "./services/configuration-service.ts";
 
 export type BuildAppOptions = {
   config: Pick<Config, "DATABASE_URL" | "LOG_LEVEL">;
@@ -33,11 +39,17 @@ export const buildApp = async ({ config, pool, logger }: BuildAppOptions) => {
   app.setSerializerCompiler(serializerCompiler);
 
   registerErrorHandling(app);
-  registerDatabase(app, pool ?? createPool(config.DATABASE_URL));
+  const dbPool = pool ?? createPool(config.DATABASE_URL);
+  registerDatabase(app, dbPool);
   await registerOpenApi(app);
 
+  // Composition root: repositories → services → routes, wired by hand (no DI container).
+  const db = createDb(dbPool);
+  const configurationService = createConfigurationService(createConfigurationRepository(db));
+  registerIdentity(app, createUserRepository(db));
+
   await app.register(healthRoutes);
-  // #7/#8: configuration routes are registered here under the /api prefix.
+  await app.register(configurationRoutes, { prefix: "/api", service: configurationService });
 
   return app;
 };

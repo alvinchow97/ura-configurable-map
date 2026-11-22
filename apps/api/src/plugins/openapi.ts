@@ -19,7 +19,10 @@ export const registerOpenApi = async (app: FastifyInstance) => {
           "Errors are RFC 7807 `application/problem+json`.",
         version: "0.1.0",
       },
-      tags: [{ name: "system", description: "Health and operational endpoints" }],
+      tags: [
+        { name: "configurations", description: "Saved display configurations" },
+        { name: "system", description: "Health and operational endpoints" },
+      ],
     },
     transform: jsonSchemaTransform,
     // Emits schemas with .meta({ id }) (e.g. Problem) as reusable components.
