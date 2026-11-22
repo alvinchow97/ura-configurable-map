@@ -282,3 +282,41 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - Browser, production build via `vite preview`: renders correctly, with no failed
     requests and no console errors.
 - **README candidate:** [ ] accepted example  [x] rejected/changed example
+
+### AI-009 — API scaffold: Fastify, OpenAPI, /health, problem+json
+- **Date:** 2026-11-22
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #5
+- **Task:** Scaffold `apps/api` with a Fastify + Zod type provider, Swagger UI at `/docs`,
+  a `/health` endpoint and a central RFC 7807 error handler.
+- **Output kept:**
+  - `apps/api/src`: `app.ts`, `server.ts`, `config.ts`, `errors.ts`, and the
+    `plugins/{error-handler,database,openapi}.ts` and `routes/health.ts` files
+  - `apps/api/test/app.test.ts` (9 integration tests)
+  - a `formatPath` export in config-schema
+  - root `dev`, `dev:web` and `dev:api` scripts, decision D11, and the `CLAUDE.md` notes
+- **Accepted:**
+  - `buildApp()` is separate from `server.ts`, so tests can use `app.inject()`
+  - Startup fails fast when environment variables are invalid (checked with Zod)
+  - A pg pool with connect timeouts, so `/health` fails fast
+  - The 400-vs-422 convention: 400 for a malformed request, 422 for a domain rule violation
+  - Errors use the same `{ path, message }` shape as the shared schema
+  - A 500 never leaks internal details
+  - **Node native type stripping** instead of a build step or tsx (D11). This was checked
+    first with a probe script that imports the workspace `.ts` package.
+- **Changed / rejected:**
+  - Scope grew slightly: the issue asked for `/health`, and the AI added a real DB check
+    with a pg pool, which #6 builds on, rather than a static "ok".
+  - Swagger shows `Problem` and `ProblemInput` (the generator creates input and output
+    variants). It was left as is: harmless, and less work than a custom transform.
+- **Verification:**
+  - Read the type provider's source to confirm how validation errors are shaped before
+    mapping them.
+  - 9 integration tests against the real `configmap_test` Postgres pass. They cover
+    health ok/503, 404, a 400 with field paths, ProblemError passthrough, a 500 that
+    doesn't leak, malformed JSON, the OpenAPI spec and Swagger UI.
+  - **Mutation check:** making 500s leak `error.message` and sending `application/json`
+    instead of problem+json made 4 tests fail. Restored afterwards.
+  - Ran the server: `/health` returned `{"status":"ok","checks":{"database":"ok"}}`, and
+    Swagger UI rendered OpenAPI 3.1 with `/health`.
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example

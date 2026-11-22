@@ -310,6 +310,7 @@ sequenceDiagram
 | D8 | Backend does not proxy ArcGIS data | API as a GIS proxy | Keeps the scope focused. Field metadata is snapshotted for validation. |
 | D9 | RFC 7807 errors, OpenAPI from Zod | Ad-hoc errors, hand-written docs | Consistent errors, and docs that can't drift from the code. |
 | D10 | Strict schema objects, with structural and semantic validation as separate layers (#4) | Permissive objects (unknown keys stripped); validating field names only in the UI | A typo like `colour` fails with a 422 instead of being silently dropped and stored. Structural rules work anywhere. Semantic rules need the dataset's field snapshot, so they take it as input, and the same rules run in both the API and the editor. Trade-off: adding a key means a new schema version, not a quiet addition. |
+| D11 | The API runs on Node's native TypeScript type stripping: no build step and no tsx (#5) | `tsc` build to `dist/`; `tsx` at runtime | Fewer moving parts: `node --watch src/server.ts` in dev, the same command in prod, and the workspace schema package is imported as `.ts` source. Trade-offs: only erasable syntax is allowed (no enums or parameter properties, enforced by `erasableSyntaxOnly`), and it needs Node ≥ 22.18. Extension: add a bundling step if startup time or deployment targets need it. |
 
 ---
 

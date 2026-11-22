@@ -19,6 +19,7 @@ export { isNumericField, type DatasetField } from "./fields.ts";
 export {
   createConfigurationSchema,
   formatIssues,
+  formatPath,
   validateConfiguration,
   type ConfigurationIssue,
   type ValidationResult,
