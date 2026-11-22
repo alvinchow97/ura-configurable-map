@@ -1,0 +1,311 @@
+{
+  "id": "d196655d-95aa-4a70-bcb6-e44d0d27292c",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.configurations": {
+      "name": "configurations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "dataset_id": {
+          "name": "dataset_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "visibility": {
+          "name": "visibility",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_default": {
+          "name": "is_default",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "body": {
+          "name": "body",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "configurations_one_default_per_dataset": {
+          "name": "configurations_one_default_per_dataset",
+          "columns": [
+            {
+              "expression": "dataset_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"configurations\".\"is_default\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "configurations_dataset_visibility_idx": {
+          "name": "configurations_dataset_visibility_idx",
+          "columns": [
+            {
+              "expression": "dataset_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "visibility",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "configurations_owner_idx": {
+          "name": "configurations_owner_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "configurations_dataset_id_datasets_id_fk": {
+          "name": "configurations_dataset_id_datasets_id_fk",
+          "tableFrom": "configurations",
+          "tableTo": "datasets",
+          "columnsFrom": [
+            "dataset_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "configurations_owner_id_users_id_fk": {
+          "name": "configurations_owner_id_users_id_fk",
+          "tableFrom": "configurations",
+          "tableTo": "users",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "configurations_owner_dataset_name": {
+          "name": "configurations_owner_dataset_name",
+          "nullsNotDistinct": true,
+          "columns": [
+            "owner_id",
+            "dataset_id",
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "configurations_visibility_valid": {
+          "name": "configurations_visibility_valid",
+          "value": "\"configurations\".\"visibility\" IN ('system', 'private', 'published')"
+        },
+        "configurations_system_iff_no_owner": {
+          "name": "configurations_system_iff_no_owner",
+          "value": "(\"configurations\".\"visibility\" = 'system') = (\"configurations\".\"owner_id\" IS NULL)"
+        },
+        "configurations_default_is_system": {
+          "name": "configurations_default_is_system",
+          "value": "NOT \"configurations\".\"is_default\" OR \"configurations\".\"visibility\" = 'system'"
+        },
+        "configurations_published_at_iff_published": {
+          "name": "configurations_published_at_iff_published",
+          "value": "(\"configurations\".\"visibility\" = 'published') = (\"configurations\".\"published_at\" IS NOT NULL)"
+        },
+        "configurations_name_length": {
+          "name": "configurations_name_length",
+          "value": "char_length(btrim(\"configurations\".\"name\")) BETWEEN 1 AND 100 AND \"configurations\".\"name\" = btrim(\"configurations\".\"name\")"
+        },
+        "configurations_description_length": {
+          "name": "configurations_description_length",
+          "value": "\"configurations\".\"description\" IS NULL OR char_length(\"configurations\".\"description\") <= 500"
+        },
+        "configurations_schema_version_positive": {
+          "name": "configurations_schema_version_positive",
+          "value": "\"configurations\".\"schema_version\" >= 1"
+        },
+        "configurations_body_is_object": {
+          "name": "configurations_body_is_object",
+          "value": "jsonb_typeof(\"configurations\".\"body\") = 'object'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.datasets": {
+      "name": "datasets",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "layer_url": {
+          "name": "layer_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fields": {
+          "name": "fields",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "datasets_id_slug": {
+          "name": "datasets_id_slug",
+          "value": "\"datasets\".\"id\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        },
+        "datasets_fields_is_array": {
+          "name": "datasets_fields_is_array",
+          "value": "jsonb_typeof(\"datasets\".\"fields\") = 'array'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

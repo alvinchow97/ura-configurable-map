@@ -22,7 +22,7 @@ pnpm monorepo (Node >= 22.18, pnpm 12 pinned via `packageManager`):
 - `apps/web`: the starter (Vite + React 19 + TS), moved here unchanged. **Working.**
 - `apps/api`: Fastify 5 + Zod (`fastify-type-provider-zod`) on PostgreSQL. **Scaffold
   working** (#5): `/health` (with a DB check), OpenAPI 3.1 + Swagger UI at `/docs`
-  (`/docs/json`), and RFC 7807 errors. Drizzle and the schema come in #6, routes in #7/#8.
+  (`/docs/json`), and RFC 7807 errors. Drizzle schema, migrations and seed added in #6. Routes come in #7/#8.
   **Runs on Node's native TypeScript type stripping**: no build step and no tsx
   (`node --watch src/server.ts`). Its tsconfig therefore enforces `erasableSyntaxOnly`
   (no enums or parameter properties) and `verbatimModuleSyntax` (use `import type`).
@@ -60,6 +60,10 @@ pnpm db:down          # stop it; data is kept in the configurable-map_pgdata vol
 pnpm db:reset         # delete the volume and start fresh (reruns docker/postgres/init)
 pnpm db:psql          # psql shell into the dev database
 pnpm db:logs
+pnpm db:setup         # apply migrations + seed (idempotent): run after db:up / db:reset
+pnpm db:migrate       # apply pending SQL migrations only
+pnpm db:seed          # demo users, dataset field snapshot, default config (idempotent)
+pnpm db:generate      # after editing apps/api/src/db/schema.ts: writes a new SQL migration
 ```
 
 Database: `docker-compose.yml` defines Postgres only, bound to `127.0.0.1:${POSTGRES_PORT:-5432}`.
@@ -67,6 +71,25 @@ Every variable has a default, so `.env` is optional (see `.env.example` for `DAT
 `TEST_DATABASE_URL` and `API_PORT`). Two databases exist: `configmap` (dev) and
 `configmap_test` (integration tests), the second created by `docker/postgres/init/` on
 first volume creation.
+
+Schema and migrations (Drizzle ORM, `apps/api/src/db/`):
+- `schema.ts` is the source of truth. `pnpm db:generate` writes reviewed SQL into
+  `apps/api/drizzle/`, which is committed. **Never hand-edit or reformat generated
+  files** (Prettier ignores them). CI fails if `schema.ts` and the committed migrations
+  drift apart.
+- Rules live in **database constraints**, not only in code: one default per dataset
+  (partial unique index), system ⇔ no owner, only system can be default,
+  `published_at` ⇔ published, and names unique per owner+dataset (`NULLS NOT DISTINCT`,
+  so system names are unique too). The service layer should translate their violations
+  into 409/422 problems.
+- Migrations are an explicit step (`db:migrate`), not run on API startup.
+- Seed (`src/db/seed/`):
+  - users **Alice** `11111111-1111-4111-8111-111111111111` and **Bob**
+    `22222222-2222-4222-8222-222222222222`, with fixed ids for `X-User-Id`
+  - dataset `landscape-trees`, with its 56-field snapshot in `landscape-trees.fields.json`
+  - the default system config **"Standard view"**
+- Test files share `configmap_test` and run sequentially. `test/helpers/db.ts`
+  `createTestDb()` drops and re-migrates it.
 
 Tooling notes:
 - TypeScript's version comes from the `catalog:` in `pnpm-workspace.yaml` (`~6.0.x`). It
@@ -145,7 +168,7 @@ Tooling notes:
   (`FastifyPluginAsyncZod`).
 - `buildApp()` (`apps/api/src/app.ts`) wires everything without listening.
   `src/server.ts` is only the entrypoint (env config via `loadConfig()`, listen, graceful
-  shutdown). The pg pool is `app.db`. #6 puts Drizzle on that same pool.
+  shutdown). The pg pool is `app.db`. Drizzle is created on the same pool with `createDb(pool)` (`src/db/client.ts`).
 
 ## Repo notes
 

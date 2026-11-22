@@ -320,3 +320,46 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - Ran the server: `/health` returned `{"status":"ok","checks":{"database":"ok"}}`, and
     Swagger UI rendered OpenAPI 3.1 with `/health`.
 - **README candidate:** [ ] accepted example  [ ] rejected/changed example
+
+### AI-010 — Database schema, migrations and seed
+- **Date:** 2026-11-22
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #6
+- **Task:** Drizzle schema and SQL migrations with the business-rule constraints, plus an
+  idempotent seed (demo users, dataset field snapshot, 1 default config).
+- **Output kept:**
+  - `apps/api/src/db/{schema,client,migrate}.ts`, `src/db/seed/` (with a 56-field snapshot
+    of the ArcGIS service), `src/scripts/db.ts` and `drizzle/0000_init.sql`
+  - 21 new integration tests, `vitest.config.ts`
+  - a CI step that fails on schema/migration drift, `db:*` scripts, and the `CLAUDE.md` notes
+- **Accepted:**
+  - Business rules enforced as DB constraints:
+    - a partial unique index for one default per dataset
+    - CHECKs for system ⇔ no owner, default ⇒ system, and published_at ⇔ published
+    - `UNIQUE NULLS NOT DISTINCT` names, so system names are unique too
+  - Visibility as text + CHECK rather than a Postgres enum, which is easier to extend
+  - An idempotent seed, validated against the field snapshot before inserting
+  - Migrations as an explicit step, not run on API startup
+  - CI regenerates the migrations and fails if `schema.ts` and the committed SQL differ
+- **Changed / rejected:**
+  - The default config extends the starter's sample: same symbology, but 7 useful table
+    columns instead of 2.
+  - **AI mistake, caught and fixed:** while testing the drift check, the AI ran
+    `git clean` on `apps/api/drizzle/`, which was not yet committed. That deleted the
+    real migration, not just the simulated drift. It was regenerated from `schema.ts`
+    and checked to have the same 13 constraints and 3 indexes. Because the regenerated
+    migration has a new timestamp, the dev database (only seed data at the time) had to
+    be rebuilt. Lesson: commit or stage generated files before experimenting near them.
+  - Prettier reformatted drizzle-kit's JSON, which would make the drift check fail in
+    CI. `apps/api/drizzle` is now in `.prettierignore`.
+- **Verification:**
+  - `pnpm db:setup` run twice: created on the first run, "already present" on the second.
+    Inspected the rows with psql.
+  - 30 API tests pass against real Postgres: one per constraint (each asserting the
+    exact constraint name), FKs, seed contents, seed idempotency, and the seeded default
+    passing full validation.
+  - **Mutation check:** deleting the partial unique index and the owner CHECK from the
+    migration made exactly those 3 tests fail. Restored afterwards.
+  - The drift check passes when in sync and fails on a simulated schema change.
+- **README candidate:** [ ] accepted example  [x] rejected/changed example (the
+  `git clean` mistake is a candid "how I verified / what went wrong" example)
