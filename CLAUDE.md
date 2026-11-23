@@ -137,12 +137,13 @@ Tooling notes:
     - `createConfigurationSchema(fields)` adds **semantic** rules against the dataset's
       field snapshot: fields must exist, and ramp fields must be numeric (not OID or date).
   - `validateConfiguration()` and `formatIssues()` return `{ path: "a.b[1].c", message }`
-    issues. These are meant for both API 422 responses and the web editor's inline errors.
+    issues, used for both API 422 responses and the web editor's inline errors.
   - `src/api.ts` there is the **HTTP contract**: request and response DTOs, `Problem`,
     `VISIBILITIES` and `LIST_SCOPES`. The API validates against it and generates OpenAPI
     from it (re-exported in `apps/api/src/schemas`), and the web uses the same types.
-  - `apps/web` imports types only (`import type`), so Zod stays out of the bundle.
-    Responses aren't validated at runtime in the browser (decision D12).
+  - `apps/web` uses the DTOs as types only (responses aren't re-validated), but the
+    **editor runs `validateConfiguration()`**, the same rules as the API, so Zod is in
+    the bundle (about 28 KB gzipped; decision D12).
 - **`apps/web/src/map/configure.ts` holds `configure(layer, table, config)`**, the
   starter's helper, which needs ArcGIS. It applies a config:
   - size and colour become ArcGIS visual variables on a `UniqueValueRenderer` with no
@@ -162,8 +163,25 @@ Tooling notes:
   map doesn't flash while switching.
 - Identity in the web is read only through `identity/useCurrentUser.ts` (anonymous
   until #14). Query keys include the user id, because visibility depends on the caller.
+- **Editor** (`features/editor/`, #11):
+  - "Edit" opens a side panel on a **draft** (`useDraft`) of the active config. The saved
+    config is untouched until "Save as…" (#13).
+  - **Live preview:** the map shows the draft, debounced by 150 ms and **applied only
+    while valid**, so an invalid draft keeps the last valid version on the map.
+  - Errors appear inline by path from `validateConfiguration(draft, fields)`. The fields
+    come from `layer.fields`, converted to REST type names (`map/fields.ts`), so the
+    browser and the API agree on what's numeric.
+  - Picking a ramp field fits the first and last stops to the field's min and max (an
+    ArcGIS statistics query).
+  - Discarding a dirty draft (picking another config, closing the editor, leaving the
+    page) asks for confirmation.
+  - Ramp maths lives in pure helpers (`ramps.ts`). `RampEditor` takes functional
+    updates, so a slow range lookup can't overwrite newer edits.
+- The legend's `<arcgis-expand>` uses `mode="floating"`. In the default "auto" mode it
+  becomes a full-screen drawer when the editor narrows the map.
 - **Where configs get applied:** in `App.tsx`, a `useEffect` keyed on
-  `[layer, table, activeConfiguration]`. The table element is held in **state**
+  `[layer, table, previewBody, fields]` (the draft or the saved config, debounced and
+  validated). The table element is held in **state**
   (`ref={setTable}`), not a ref, so a config that arrives after the table mounts still
   gets applied. The starter did this in the ref callback, which re-ran on every render.
 - **Web errors:** every failed request becomes an `ApiError` (`status`, `title`,

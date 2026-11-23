@@ -1,0 +1,79 @@
+import type { Configuration, DatasetField } from "@configurable-map/config-schema";
+import type { FieldRange } from "../../map/fields.ts";
+import { SymbologyEditor } from "./SymbologyEditor.tsx";
+
+type Props = {
+  baseName: string;
+  draft: Configuration;
+  isDirty: boolean;
+  numericFields: readonly DatasetField[];
+  getRange: (field: string) => Promise<FieldRange | null>;
+  onChange: (update: (body: Configuration) => Configuration) => void;
+  onReset: () => void;
+  onClose: () => void;
+  /** Validation issues for the draft, keyed by path ("symbolConfig.size.stops[1].value"). */
+  issues: Record<string, string>;
+};
+
+/**
+ * Side panel for editing a draft of the applied configuration. The map previews the draft
+ * live (only while it's valid), and nothing is saved until "Save as…" (#13).
+ * #12 adds the attribute table section here.
+ */
+export const EditorPanel = ({
+  baseName,
+  draft,
+  isDirty,
+  numericFields,
+  getRange,
+  onChange,
+  onReset,
+  onClose,
+  issues,
+}: Props) => {
+  const problemCount = Object.keys(issues).length;
+  return (
+    <aside className="editor" aria-label="Configuration editor">
+      <div className="editor__header">
+        <div>
+          <h2>Edit configuration</h2>
+          <p className="editor__meta">
+            Based on <strong>{baseName}</strong>
+            {isDirty && <span className="badge badge--warn">unsaved changes</span>}
+          </p>
+        </div>
+        <button type="button" className="icon-button" aria-label="Close editor" onClick={onClose}>
+          ×
+        </button>
+      </div>
+
+      <div className="editor__body">
+        <SymbologyEditor
+          symbolConfig={draft.symbolConfig}
+          numericFields={numericFields}
+          getRange={getRange}
+          issues={issues}
+          onChange={(update) =>
+            onChange((body) => ({ ...body, symbolConfig: update(body.symbolConfig) }))
+          }
+        />
+      </div>
+
+      <div className="editor__footer">
+        {problemCount > 0 ? (
+          <span className="field-error" role="status">
+            Fix {problemCount} {problemCount === 1 ? "problem" : "problems"}: the map shows the last
+            valid version.
+          </span>
+        ) : (
+          <span className="editor__meta">
+            {isDirty ? "Previewing on the map." : "No changes yet."}
+          </span>
+        )}
+        <button type="button" onClick={onReset} disabled={!isDirty}>
+          Reset
+        </button>
+      </div>
+    </aside>
+  );
+};

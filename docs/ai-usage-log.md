@@ -518,3 +518,52 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     - no console errors
   - The temporary rows were deleted afterwards.
 - **README candidate:** [ ] accepted example  [ ] rejected/changed example
+
+### AI-015 — Symbology editor with live preview
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #11
+- **Task:** An editor for the colour and size ramps (numeric field pickers from
+  `layer.fields`, an editable stops table) that previews unsaved changes on the map.
+- **Output kept:**
+  - `apps/web/src/features/editor/{EditorPanel,SymbologyEditor,RampEditor,ramps,useDraft}`,
+    `map/fields.ts` and `hooks/useDebouncedValue.ts`
+  - the `App.tsx` wiring and styles
+  - 26 new tests, the decision D12 revision, and the `CLAUDE.md` editor notes
+- **Accepted:**
+  - A **draft** separate from the saved config, with Reset and confirmation before
+    discarding (picking another config, closing, or leaving the page)
+  - **Live preview, debounced and only while valid:** an invalid draft keeps the last
+    valid styling instead of feeding bad stops to ArcGIS
+  - **The same validator as the API** in the browser. `layer.fields` types are converted
+    to REST names so "numeric" means the same thing on both sides.
+  - New or changed fields fit their stops to the field's real min and max (an ArcGIS
+    statistics query), and slow lookups for a field the user has left are ignored
+  - Pure ramp helpers (`ramps.ts`) and functional updates
+- **Changed / rejected:**
+  - **Revised D12:** in #9 the web used the contract as types only. Inline validation
+    needs Zod at runtime. Measured cost: about 28 KB gzipped (about 0.6% of the app's
+    JS), accepted.
+  - Two problems found only in the browser:
+    - At the narrow width the editor creates, the ArcGIS legend's `<arcgis-expand>` (mode
+      "auto") switched to a full-screen drawer covering the map. Pinned to
+      `mode="floating"`.
+    - Lint (react-hooks 7) rejected `setState` inside an effect for the preview. Replaced
+      with applying `configure()` directly when the debounced draft is valid, so no
+      preview state is needed.
+  - Fixed a too-narrow `getRange` type in a test helper that `tsc` caught.
+- **Verification:**
+  - 55 web tests pass (26 new): ramp maths, the JS → REST field type mapping (agrees with
+    the server on numeric fields), `useDraft` (dirty tracking, reset, base change), and
+    `RampEditor` (on/off, field switch, ignoring a stale range lookup, stop editing,
+    limits, inline errors).
+  - In the browser at 1440×900 against the real API and layer:
+    - switching colour to Height fitted the stops to **1–132** and recoloured the map
+      live, with "unsaved changes" shown
+    - an invalid stop showed "Stop values must be strictly ascending", and the **map
+      kept the last valid stops**
+    - turning size off previewed colour only
+    - **Reset** restored the saved styling
+    - no console errors
+- **README candidate:** [ ] accepted example  [x] rejected/changed example (D12
+  revision with a measured cost)
