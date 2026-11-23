@@ -936,3 +936,25 @@ Written up as the README's [AI usage disclosure](../README.md#ai-usage-disclosur
   - Test rows were deleted and the app containers removed. The user's own "Live_Top"
     configs in the local DB were left untouched.
 - **README candidate:** [ ] accepted example  [ ] rejected/changed example
+
+### AI-025 — README reviewer quick start with screenshots
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #56
+- **Task:** A short quick start and 3–4 screenshots near the top of the README, so
+  reviewers see the app working within the first screen.
+- **Output kept:** a "Reviewer quick start" section (the Docker one-liner + a 2×2 captioned
+  screenshot grid with descriptive alt text) and `docs/screenshots/1–4-*.jpg` (800×500,
+  43–52 KB each)
+- **Accepted:** the four shots tell the requirements as a story: default → edit with live
+  preview → Save as → shared with Bob. Captured from the **Docker stack** (#55), so they
+  show exactly what a reviewer will run.
+- **Changed / rejected:** Nothing rejected. Screenshots are limited to 800 px wide by the
+  capture tool. I judged them legible, so I didn't build a higher-resolution pipeline.
+  The data shown was created for the shots and deleted afterwards.
+- **Verification:**
+  - Rendered the README through **GitHub's own Markdown API** (`POST /markdown`, gfm) and
+    viewed it at GitHub's content width: the grid lays out 2×2, all 4 images load, and
+    the captions read correctly.
+  - All links and anchors resolve.
+- **README candidate:** n/a
