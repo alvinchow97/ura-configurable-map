@@ -44,6 +44,16 @@ describe("api client", () => {
     expect(lastCall().headers.get("x-user-id")).toBe("u-1");
   });
 
+  it("POSTs to publish, as the given user", async () => {
+    fetchMock.mockResolvedValue(json({ id: "c1", visibility: "published" }));
+    await api.publishConfiguration("c1", { userId: "u-1" });
+    const { url, init, headers } = lastCall();
+    expect(url).toBe("/api/configurations/c1/publish");
+    expect(init?.method).toBe("POST");
+    expect(headers.get("x-user-id")).toBe("u-1");
+    expect(headers.has("content-type")).toBe(false); // no body
+  });
+
   it("POSTs JSON when creating", async () => {
     fetchMock.mockResolvedValue(json({ id: "new" }, 201));
     const input = {

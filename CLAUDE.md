@@ -25,7 +25,7 @@ pnpm monorepo (Node >= 22.18, pnpm 12 pinned via `packageManager`):
   `API_PORT`), so there's no CORS. `VITE_API_BASE_URL` points the app at another origin.
 - `apps/api`: Fastify 5 + Zod (`fastify-type-provider-zod`) on PostgreSQL. **Scaffold
   working** (#5): `/health` (with a DB check), OpenAPI 3.1 + Swagger UI at `/docs`
-  (`/docs/json`), and RFC 7807 errors. Drizzle schema, migrations and seed added in #6. Read endpoints in #7, create in #8. Publish (#15) comes next.
+  (`/docs/json`), and RFC 7807 errors. Drizzle schema, migrations and seed added in #6. Read endpoints in #7, create in #8, publish in #15.
   **Runs on Node's native TypeScript type stripping**: no build step and no tsx
   (`node --watch src/server.ts`). Its tsconfig therefore enforces `erasableSyntaxOnly`
   (no enums or parameter properties) and `verbatimModuleSyntax` (use `import type`).
@@ -253,7 +253,18 @@ Layering in `apps/api/src`:
     onto fields.
 - Exactly one default config per dataset (partial unique index), and it must be `system`.
 - Configurations are immutable (update and delete aren't in scope), so publishing a
-  config can't change what others already use.
+  config can't change what others already use. The **only** state change is
+  **publish** (#15): `private → published`, one-way, and the body never changes.
+- **Publish** (`POST /api/configurations/:id/publish`):
+  - 401 anonymous; 404 when the caller can't see it; 403 when they can see it but
+    don't own it (system, or others' published); 200 otherwise.
+  - It's **idempotent**: `publishedAt` keeps its original value.
+  - The `UPDATE … WHERE id AND owner_id = caller AND visibility = 'private'` is the
+    guard, so concurrent publishes are race-free. When it matches nothing, the service
+    re-reads the row to choose the status.
+  - Web: `PublishControl` shows "private" + **Publish…** (with `confirm()`) only for the
+    owner, and a "published" badge otherwise. `usePublishConfiguration` updates the
+    cached detail and invalidates the lists.
 - Identity is a **stub `X-User-Id` header** (`plugins/identity.ts`), resolved to
   `request.user` (`User | null`):
   - no header = anonymous

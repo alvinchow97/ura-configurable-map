@@ -17,7 +17,6 @@ const datasetParams = z.object({
 /**
  * HTTP layer only: parse and validate input, call the service, shape output. Rules
  * (visibility, ownership) live in the service.
- * #15 adds POST publish to this plugin.
  */
 export const configurationRoutes: FastifyPluginAsyncZod<{ service: ConfigurationService }> = async (
   app,
@@ -124,5 +123,33 @@ export const configurationRoutes: FastifyPluginAsyncZod<{ service: Configuration
       },
     },
     (request) => service.getById(request.params.id, request.user),
+  );
+
+  app.post(
+    "/configurations/:id/publish",
+    {
+      schema: {
+        tags: ["configurations"],
+        summary: "Publish your configuration so everyone can use it",
+        description: [
+          "Makes a private configuration **published**: it appears in everyone's list (`scope=all`/`published`), and its link works for anyone. One-way, with no unpublish.",
+          "",
+          "- **200**: published now, or already published (idempotent; `publishedAt` is unchanged)",
+          "- **401**: no or unknown `X-User-Id`",
+          "- **403**: you can see it but don't own it (a standard config or someone else's published one)",
+          "- **404**: missing, or someone else's private config (existence isn't revealed)",
+        ].join("\n"),
+        params: z.object({ id: z.uuid() }),
+        headers: identityHeadersSchema,
+        response: {
+          200: configurationResponseSchema,
+          400: problemSchema,
+          401: problemSchema,
+          403: problemSchema,
+          404: problemSchema,
+        },
+      },
+    },
+    (request) => service.publish(request.params.id, request.user),
   );
 };

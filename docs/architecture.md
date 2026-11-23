@@ -194,7 +194,7 @@ with Swagger UI at `/docs`.
 | `GET /api/datasets/:datasetId/configurations?scope=` | List configs visible to the caller | `scope`: `all` (default: system + published + own) \| `system` \| `mine` (401 without identity) \| `published` (all published). Returns `{ items: ConfigurationSummary[] }` without `body` |
 | `GET /api/configurations/:id` | Full config | 404 if private and caller isn't the owner (we don't reveal that it exists). A malformed or unknown `X-User-Id` → 401 on any route |
 | `POST /api/datasets/:datasetId/configurations` | Create a custom config | body `{ name, description?, body }` → `201` + `Location` header. Always `private`, owned by the caller. 400 malformed or extra keys, 401 no identity, 404 dataset, 409 duplicate name, 422 fields don't fit the dataset |
-| `POST /api/configurations/:id/publish` | Publish own config | owner only (`403` otherwise), idempotent, sets `published_at` |
+| `POST /api/configurations/:id/publish` | Publish own config | 200 (idempotent, `publishedAt` kept) · 401 no identity · 403 visible but not yours (system or others' published) · 404 missing or others' private. One-way: there's no unpublish |
 
 Visibility rules, enforced in the **service layer** and not in routes:
 
@@ -305,7 +305,7 @@ sequenceDiagram
 | D3 | Drizzle ORM + SQL migrations | Prisma, raw `pg` | Type-safe, close to SQL, lightweight, and migrations are plain SQL files that are easy to review. |
 | D4 | Stub identity via `X-User-Id` header | No users, JWT login | Sharing needs owners, and real auth isn't asked for. Isolated in one Fastify plugin so it can be swapped for OIDC/JWT without touching services. **Not secure; demo only.** |
 | D5 | Sharing = publish (visibility flag) + deep link | Per-user ACLs, share tokens, copy-to-account | Simplest model that meets "other users can use them". Extension: unlisted share tokens, team/group ACLs, "duplicate to my configs". |
-| D6 | Configurations immutable | Editable rows | Update and delete aren't required, and immutability makes publishing safe. Extension: versions table. |
+| D6 | Configurations immutable | Editable rows | Update and delete aren't required, and immutability makes publishing safe. Extension: versions table. Refined in #15: the body is immutable, and the only state change is a one-way `private → published` (no unpublish, so shared configs can't vanish from under others). |
 | D7 | Keep the provided `Configuration` shape as v1 + `schema_version` | Redesign the schema | Respects the provided helper and makes future migration explicit. |
 | D8 | Backend does not proxy ArcGIS data | API as a GIS proxy | Keeps the scope focused. Field metadata is snapshotted for validation. |
 | D9 | RFC 7807 errors, OpenAPI from Zod | Ad-hoc errors, hand-written docs | Consistent errors, and docs that can't drift from the code. |

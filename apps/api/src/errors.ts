@@ -45,5 +45,8 @@ export class ProblemError extends Error {
 export const notFound = (detail: string) =>
   new ProblemError({ status: 404, title: "Not Found", detail });
 
+export const forbidden = (detail: string) =>
+  new ProblemError({ status: 403, title: "Forbidden", detail });
+
 export const unauthorized = (detail: string) =>
   new ProblemError({ status: 401, title: "Unauthorized", detail });

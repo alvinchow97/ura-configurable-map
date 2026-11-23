@@ -686,3 +686,49 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     - a **stale stored id** was cleared on reload: Anonymous, default config, no error
   - The test row was deleted from the dev DB.
 - **README candidate:** [ ] accepted example  [ ] rejected/changed example
+
+### AI-019 — Publish (sharing)
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #15
+- **Task:** `POST /api/configurations/:id/publish` (owner only, 403 otherwise,
+  idempotent, sets `published_at`) and a Publish button with a published badge.
+- **Output kept:**
+  - API: repository `publish()`, service `publish()` with a status table, the `forbidden()`
+    problem helper, the route, and 9 tests
+  - Web: `api.publishConfiguration`, `usePublishConfiguration`, `PublishControl`, header
+    wiring, and 8 tests
+  - the `CLAUDE.md` and architecture §5 updates, and decision D6 refined
+- **Accepted:**
+  - **The guarded UPDATE as the source of truth** (`WHERE id AND owner_id = caller AND
+    visibility = 'private'`), so concurrent publishes are race-free. Only when nothing
+    matched does the service re-read to pick 404/403/200.
+  - Status choices: **404** when the caller can't see it (existence not revealed),
+    **403** when they can but don't own it (with distinct wording for system configs),
+    and **200 idempotent**, keeping the original `publishedAt`
+  - **No unpublish** (one-way), so shared configs can't vanish from under other users.
+    D6 is refined to "the body is immutable, and the only state change is publish".
+  - A confirmation before publishing in the UI, since it can't be undone
+- **Changed / rejected:** Nothing rejected. One decision recorded: "Publish" acts on the
+  **saved** configuration, not on unsaved editor changes. Saving first is the "Save as"
+  flow from #13.
+- **Verification:**
+  - API: 81 tests (9 new). They cover publishing, the visibility change for Bob and
+    anonymous users, idempotence, and 401/404/403(published)/403(system)/400.
+  - **Mutation check:** removing the owner condition from the UPDATE made the "others'
+    private → 404" test fail. Restored afterwards.
+  - Web: 106 tests (8 new). They cover the owner/non-owner/anonymous/system states, the
+    confirm and cancel paths, the badge tooltip, the disabled state and API errors, and
+    the client POST.
+  - In the browser at 1440×900:
+    - Alice: a "private" badge and **Publish…**; the confirmation message was correct;
+      after publishing, a **published** badge and the picker showing "(published)"
+    - **switching to Bob:** it's under **Shared … by Alice**, still applied (coloured by
+      Height), with a "Published by Alice" tooltip and no Publish button. This survived
+      a reload.
+  - The native `confirm()` was auto-accepted in the page for the browser test, since the
+    tool can't click native dialogs. The wording and the cancel path are covered by unit
+    tests.
+  - The test row was deleted from the dev DB.
+- **README candidate:** [x] accepted example (guarded UPDATE for race-free publish)
+  [ ] rejected/changed example
