@@ -990,3 +990,33 @@ Written up as the README's [AI usage disclosure](../README.md#ai-usage-disclosur
   - **Drift check proven:** changing one route summary made `git diff` non-empty (CI
     would fail). Reverting made it pass again.
 - **README candidate:** n/a
+
+### AI-027 — Sharing mechanism proposal (README)
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #57
+- **Task:** The brief asks to *propose* the sharing mechanism. Write it up as one
+  dedicated section.
+- **Output kept:**
+  - a README section, "Sharing mechanism (proposal)": what it is, how it works for users
+    (with the existing create → publish → share diagram), a rules table, why, safety
+    choices, an alternatives table, and how it would evolve
+  - a Contents link; the trade-offs bullet shortened to a pointer
+  - decision D5 links back to the section
+- **Accepted:** The plan (location and outline) was proposed first and approved by me
+  before writing. It goes in the README, where reviewers look, with the depth in
+  `docs/architecture.md`.
+- **Changed / rejected:** Claims were checked against the code, which tightened two of
+  them:
+  - "Duplicate into my configurations" was listed as a follow-up, but it's **already
+    possible** (open a shared config → Edit → Save as…). It's now described as such,
+    with a one-click shortcut as the follow-up.
+  - "Unlisted links are a one-line migration" understated the work. Checking
+    `canRead()` and the list filter showed the existing rules already fit an unlisted
+    state, and that the real work is an endpoint and a button. The text now says exactly
+    that.
+- **Verification:**
+  - All links and anchors resolve (README ↔ architecture D5).
+  - Rendered through **GitHub's Markdown API** at GitHub's width: both tables lay out,
+    the diagram loads, and both links into the section resolve.
+- **README candidate:** n/a

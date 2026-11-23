@@ -29,6 +29,7 @@ For a development setup with Node and pnpm, see [Local setup](#local-setup).
 [Architecture](#architecture) ·
 [Local setup](#local-setup) ·
 [Using the app](#using-the-app) ·
+[Sharing](#sharing-mechanism-proposal) ·
 [API](#api-documentation) ·
 [Changes to the starter](#changes-to-the-starter-app) ·
 [Assumptions and trade-offs](#assumptions-and-trade-offs) ·
@@ -174,6 +175,69 @@ A two-minute walkthrough of every requirement:
    **Shared, "by Alice"**. Opening the copied link as Bob loads it. A link to someone
    else's *private* configuration shows a notice and the standard view instead.
 
+## Sharing mechanism (proposal)
+
+The brief leaves the sharing mechanism open. **The proposal: publish + link.**
+
+A configuration starts **private** (only its owner sees it). The owner can **publish** it,
+and it then appears under **Shared** for every user and can be opened by anyone through
+its link (`?config=<id>`).
+
+**How it works for users**
+1. **Save as…** creates a private configuration owned by you.
+2. **Publish…** (with a confirmation) makes it visible to everyone, listed as "… by Alice"
+   under *Shared*.
+3. **Copy link** gives a URL that opens it directly, for example in a chat or an email.
+
+![Create, publish and share: Alice saves and publishes; Bob opens the link](docs/diagrams/flow-create-publish-share.svg)
+
+**The rules** (enforced by the API, and partly by the database itself)
+
+| Configuration | Who sees it in their list | Who can open its link | Who can publish it |
+|---|---|---|---|
+| **Standard** (e.g. "Standard view") | everyone | everyone | nobody (already shared) |
+| **Private** | its owner | its owner | its owner |
+| **Published** | everyone (under *Shared*) | everyone | n/a (already published) |
+
+**Why this design**
+- **It fully meets "others can use them"** with the smallest model: one `visibility`
+  value plus a link. There are no share lists to manage and no extra tables.
+- **What you share stays stable.** Configurations are immutable (editing means *Save as*
+  a new one), so a shared configuration never changes under the people using it.
+  Publishing is one-way, so it doesn't disappear from under them either.
+- **Links work everywhere.** The selection lives in the URL, so a shared link, a bookmark
+  and the browser's Back button all behave the same way.
+
+**Safety choices**
+- **Only the owner can publish.** Anyone else gets a 403, or a 404 if they can't see it.
+- **Someone else's private configuration is a 404, never a 403,** so ids can't be probed
+  to learn that a private configuration exists. In the app, such a link shows a neutral
+  "isn't available" notice and the standard view.
+- **Publishing is decided by the database:** a single guarded update (owner +
+  still-private), so two simultaneous requests can't conflict.
+- **Copy link is disabled for private configurations,** since nobody else could open them.
+
+**Alternatives considered**
+
+| Option | Pros | Cons | Decision |
+|---|---|---|---|
+| **Share with specific users** (a share list per configuration) | precise control | a user directory and share-management UI to build; more rules to test | later, if needed |
+| **Unlisted links** (only people with the link can open it, and it's not listed under *Shared*) | private-ish sharing without a public listing | links can be forwarded; needs a third visibility state | **the first extension** (see below) |
+| **Team / group sharing** | fits organisations | needs real authentication and group membership | later, with real auth |
+| **"Duplicate into my configurations"** | lets others build on a shared config | a convenience rather than sharing itself | **already possible** (open it → **Edit** → **Save as…**). A one-click shortcut is a cheap follow-up. |
+
+**How it would evolve**
+1. **Unlisted links:** add an `unlisted` visibility. The database change is a single
+   constraint update, since it's a text column with a `CHECK` constraint, not a Postgres
+   enum. The existing rules already fit: `canRead()` lets anyone open a configuration that
+   isn't private, and lists only include standard and published ones (plus your own). The
+   remaining work is an endpoint and a button to share as unlisted.
+2. **A one-click "Duplicate to mine":** a shortcut for what **Edit → Save as…** already
+   does on any shared configuration.
+3. **Groups or specific users,** once real authentication replaces the demo identity.
+4. **Replacing or withdrawing a shared configuration** would need version history, so
+   anyone using a published version keeps a stable copy.
+
 ## API documentation
 
 **Interactive docs:** http://localhost:3000/docs, or http://localhost:8080/docs with Docker
@@ -255,10 +319,8 @@ The full reasoning, with the alternatives considered, is in the
   owners. The `X-User-Id` header is resolved in **one** Fastify hook, and the web reads the
   user through **one** module. It is **not secure** (anyone can pick any user), and the
   UI says so. Real auth (e.g. OIDC) replaces those two places only.
-- **Sharing is "publish + link" (D5).** It's the simplest model that meets "publish so
-  others can use them": a visibility flag that puts the config in everyone's list, plus a
-  deep link. Per-user ACLs, groups and unlisted links were considered and left as
-  extensions.
+- **Sharing is "publish + link" (D5).** The full proposal, with its rules, safety choices,
+  alternatives and evolution, is in [Sharing mechanism](#sharing-mechanism-proposal).
 - **Configurations are immutable; publishing is one-way (D6).** Update and delete aren't
   required, so "editing" is **Save as** a new config. A published config can't change or
   disappear from under the people using it. The only state change is
