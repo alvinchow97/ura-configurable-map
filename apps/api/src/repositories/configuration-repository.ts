@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, getTableColumns, inArray, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../db/client.ts";
 import type { DatasetField } from "@configurable-map/config-schema";
 import {
@@ -78,6 +78,27 @@ export const createConfigurationRepository = (db: Db) => {
       const [row] = await selectWithOwner()
         .where(and(eq(configurations.datasetId, datasetId), eq(configurations.isDefault, true)))
         .limit(1);
+      return row ?? null;
+    },
+
+    /**
+     * Publishes a private config, but only if `ownerId` owns it and it's still private. The
+     * conditions are in the UPDATE itself, so two concurrent publishes can't both win or
+     * reset published_at. Returns null when nothing matched; the service works out why.
+     * The body is never touched: publishing is a one-way visibility change.
+     */
+    async publish(id: string, ownerId: string): Promise<ConfigurationRow | null> {
+      const [row] = await db
+        .update(configurations)
+        .set({ visibility: "published", publishedAt: sql`now()` })
+        .where(
+          and(
+            eq(configurations.id, id),
+            eq(configurations.ownerId, ownerId),
+            eq(configurations.visibility, "private"),
+          ),
+        )
+        .returning();
       return row ?? null;
     },
 

@@ -461,3 +461,15 @@ body {
   border-radius: 4px;
   background: #fff;
 }
+
+.publish {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.badge--shared {
+  background: #e8f0fe;
+  color: #1a4fa0;
+}

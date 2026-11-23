@@ -118,6 +118,12 @@ export const api = {
       options,
     ),
 
+  publishConfiguration: (id: string, options?: RequestOptions) =>
+    request<ConfigurationResponse>(`/api/configurations/${enc(id)}/publish`, {
+      ...options,
+      method: "POST",
+    }),
+
   createConfiguration: (
     datasetId: string,
     input: CreateConfigurationRequest,

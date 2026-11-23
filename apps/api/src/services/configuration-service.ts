@@ -4,7 +4,7 @@ import {
   formatIssues,
   type Configuration,
 } from "@configurable-map/config-schema";
-import { notFound, ProblemError, unauthorized } from "../errors.ts";
+import { forbidden, notFound, ProblemError, unauthorized } from "../errors.ts";
 import {
   isUniqueViolation,
   type ConfigurationRecord,
@@ -124,6 +124,39 @@ export const createConfigurationService = (repo: ConfigurationRepository) => {
         }
         throw err;
       }
+    },
+
+    /**
+     * Publishes the caller's configuration so everyone can see and use it (#15).
+     *
+     * | caller                                       | result                         |
+     * |----------------------------------------------|--------------------------------|
+     * | anonymous                                    | 401                            |
+     * | can't see it (others' private) or missing    | 404 (existence not revealed)   |
+     * | can see it but doesn't own it (system/others)| 403                            |
+     * | owner, private                               | 200: published now             |
+     * | owner, already published                     | 200: unchanged (idempotent)    |
+     *
+     * No unpublish: once others may rely on a shared config, it stays shared.
+     * Extension: "unlisted" visibility, or unpublish for configs nobody has opened.
+     */
+    async publish(id: string, user: User | null): Promise<ConfigurationDto> {
+      if (!user) throw unauthorized("Publishing needs the X-User-Id header.");
+
+      const published = await repo.publish(id, user.id);
+      if (published) return toDto({ ...published, ownerDisplayName: user.displayName });
+
+      // Nothing updated: work out why, re-reading the row as the caller would see it.
+      const record = await repo.findById(id);
+      if (!record || !canRead(record, user)) throw notFound(`Configuration ${id} not found.`);
+      if (record.ownerId !== user.id) {
+        throw forbidden(
+          record.visibility === "system"
+            ? "Standard configurations are already available to everyone."
+            : "Only the owner can publish a configuration.",
+        );
+      }
+      return toDto(record); // already published: idempotent
     },
 
     async list(

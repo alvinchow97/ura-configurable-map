@@ -11,11 +11,13 @@ import {
   useConfigurationList,
   useCreateConfiguration,
   useDefaultConfiguration,
+  usePublishConfiguration,
   useUsers,
 } from "./api/queries.ts";
 import { StatusBar } from "./components/StatusBar.tsx";
 import { DATASET_ID, FEATURE_LAYER_URL } from "./config.ts";
 import { ConfigurationPicker } from "./features/configurations/ConfigurationPicker.tsx";
+import { PublishControl } from "./features/configurations/PublishControl.tsx";
 import { useConfigParam } from "./features/configurations/url.ts";
 import { EditorPanel } from "./features/editor/EditorPanel.tsx";
 import { SaveDialog } from "./features/editor/SaveDialog.tsx";
@@ -63,6 +65,8 @@ export default function App() {
   // Save as… (#13): a new, private configuration owned by the current user.
   const [isSaveOpen, setSaveOpen] = useState(false);
   const createConfiguration = useCreateConfiguration(DATASET_ID, userId);
+  // Publish (#15): share the active configuration with everyone.
+  const publishConfiguration = usePublishConfiguration(userId);
   const saveDraftAs = async ({
     name,
     description,
@@ -196,6 +200,18 @@ export default function App() {
         >
           {isEditing ? "Close editor" : "Edit"}
         </button>
+        <PublishControl
+          configuration={activeConfiguration}
+          currentUserId={userId}
+          onPublish={(id) => publishConfiguration.mutate(id)}
+          isPublishing={publishConfiguration.isPending}
+          // Only show an error for the configuration it happened to.
+          error={
+            publishConfiguration.variables === activeConfiguration?.id
+              ? publishConfiguration.error
+              : null
+          }
+        />
       </StatusBar>
       <div className="workspace">
         <div className="workspace__main">

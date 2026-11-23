@@ -86,3 +86,19 @@ export const useUsers = () =>
     queryFn: ({ signal }) => api.listUsers({ signal }),
     staleTime: Infinity,
   });
+
+/**
+ * Publishes a configuration (#15). On success, it updates the cached detail in place (the
+ * map keeps it, now badged "published") and invalidates every list, so it moves to
+ * "Shared" for others and shows "(published)" for its owner.
+ */
+export const usePublishConfiguration = (userId: string | null) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.publishConfiguration(id, { userId }),
+    onSuccess: async (published) => {
+      queryClient.setQueryData(queryKeys.detail(published.id, userId), published);
+      await queryClient.invalidateQueries({ queryKey: [...queryKeys.all, "list"] });
+    },
+  });
+};
