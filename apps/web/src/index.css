@@ -473,3 +473,44 @@ body {
   background: #e8f0fe;
   color: #1a4fa0;
 }
+
+.share {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.share__status {
+  color: #1e6b34;
+  font-size: 12px;
+}
+
+.share__fallback {
+  font: inherit;
+  font-size: 12px;
+  width: 260px;
+  padding: 2px 6px;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+  background: #fff4e5;
+  border-bottom: 1px solid #f3d19e;
+  color: #5c3900;
+  font-size: 14px;
+}
+
+.notice button {
+  font: inherit;
+  padding: 4px 12px;
+  border: 1px solid #c89a52;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}

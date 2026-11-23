@@ -153,7 +153,15 @@ Tooling notes:
   - Keep this shape as schema **v1** (decision D7) so the provided helper keeps working.
     Extend it through `schemaVersion`, don't change it silently.
 - **Which config is active** (`App.tsx`): `?config=<id>` if present, otherwise the
-  dataset default. `features/configurations/url.ts` `useConfigParam()` syncs it with the
+  dataset default. **If the link can't be opened** (a 404 for missing or others' private
+  configs, or a 400 for a malformed id; `share.ts` `isUnavailableLink`), the default is
+  shown with `UnavailableLinkNotice`. The wording doesn't reveal whether the config
+  exists. Outages (5xx/network) still use the error + Retry path.
+- **Share links** (#16): `ShareControl` copies `shareUrlFor(page, config)`, which is the
+  page URL plus `?config=<id>` (the plain URL for the default).
+  - It's enabled for standard and published configs, and disabled for private ones
+    ("Publish it first").
+  - If the clipboard fails, it shows the link to copy by hand. `features/configurations/url.ts` `useConfigParam()` syncs it with the
   URL: picking pushes a history entry, Back/Forward work, and reload keeps it. Picking the
   default **removes** the param, so the base URL means "default".
 - **Picker** (`features/configurations/ConfigurationPicker.tsx`): a native `<select>` with
