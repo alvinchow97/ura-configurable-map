@@ -30,9 +30,10 @@ Configurations", with columns Backlog → Todo → In Progress → In Review →
    - One issue per PR. Move the issue to **In Review**.
 6. **Stop and hand over** for review. Address review comments by pushing new commits
    to the same branch. Don't force-push once a review has started.
-7. **After the owner merges:** the merge closes the issue and the board moves it to
-   **Done**. Before the next task, `git switch main && git pull`, and delete the local
-   branch.
+7. **After the owner merges:** the merge closes the issue. **Move it to Done on the board
+   yourself:** the board's built-in "Item closed → Done" automation isn't enabled (found in
+   #19). Before the next task, `git switch main && git pull`, and delete the local branch.
+   GitHub deletes the remote branch automatically on merge.
 
 PRs that depend on an unmerged PR should say so in the body ("Depends on #<n>") and,
 if they need its changes, branch from it. Rebase onto main once it merges.

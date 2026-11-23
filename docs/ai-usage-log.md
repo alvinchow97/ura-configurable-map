@@ -851,3 +851,46 @@ Written up as the README's [AI usage disclosure](../README.md#ai-usage-disclosur
   - the AI offering to merge its own PRs (AI-002), and the 28 KB cost (D12)
   - links and anchors resolve
 - **README candidate:** n/a
+
+### AI-023 — Fresh-clone review and final tidy-up
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #19
+- **Task:** Reset the local DB, clone the repo fresh from GitHub, follow the README word
+  for word, fix any gaps, and tidy the repo for submission.
+- **Output kept:**
+  - README fixes (prerequisites, expected `.env` notice, first-load time, clipboard
+    fallback)
+  - the AGENTS.md step-7 correction
+  - board statuses fixed (21 closed issues → Done)
+- **Accepted:** the clean-room procedure:
+  - `docker compose down -v` (the local DB held only the seeded default)
+  - `gh repo clone` into a temporary folder (no `node_modules`, `.env` or cache)
+  - then exactly `pnpm install` → `db:up` → `db:setup` → `dev`
+  - the README walkthrough in a browser (Anonymous → Alice edits, Save as, Publish,
+    Copy link → Bob sees it under Shared and opens the link)
+  - Swagger, `pnpm test`, `pnpm check`, `pnpm build`
+- **Changed / rejected:** Nothing rejected. **Gaps found** and fixed in the README:
+  1. the API logs `../../.env not found. Continuing without it.`, which is harmless but
+     looked like an error
+  2. the first load on a fresh clone took about 40 s, not "about 20 s"
+  3. "Docker" was too vague: it needs to be running, with `docker` and Compose v2 on the
+     PATH (Docker Desktop's CLI wasn't on PATH on this Mac at first), and ports
+     5173/3000/5432 free
+  4. Copy link showed its manual-copy box when the browser blocked the clipboard. It's
+     expected, and now described.
+
+  Also found: **the board's "closed → Done" automation was never on**, so 21 finished
+  issues were stuck in "In Review". They were moved to Done, and AGENTS.md now says to do
+  it by hand.
+- **Verification (all from the fresh clone):**
+  - install 2.6 s (warm pnpm cache)
+  - the DB started empty (0 tables), and `db:setup` created everything
+  - every walkthrough step behaved as the README says, with no console errors
+  - Swagger listed exactly the README's 7 endpoints
+  - **228/228 tests** pass, `pnpm check` is clean, and `pnpm build` succeeds
+  - `git status` stayed clean
+  - CI is green on `main`. No open PRs and no stray branches.
+  - The walkthrough's test row was deleted afterwards, and the container re-pointed at
+    the main checkout.
+- **README candidate:** n/a
