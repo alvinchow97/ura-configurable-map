@@ -72,11 +72,31 @@ apps/web/                  React 19 + Vite 8 + ArcGIS Maps SDK (the starter, ext
 apps/api/                  Fastify 5 + Drizzle + PostgreSQL (migrations in apps/api/drizzle)
 packages/config-schema/    Zod contract shared by both
 docs/                      architecture, diagrams, backlog, AI usage log
-docker-compose.yml         PostgreSQL 16 (dev + test databases)
+docker-compose.yml         full stack (docker compose up) or just PostgreSQL (pnpm db:up)
 .github/                   CI, Dependabot, issue/PR templates
 ```
 
 ## Local setup
+
+### Quick start: only Docker needed
+
+```bash
+docker compose up --build
+```
+
+Then open **http://localhost:8080** (API docs at **http://localhost:8080/docs**).
+
+This builds and starts everything:
+- PostgreSQL
+- a one-shot `migrate` job (migrations and seed)
+- the API
+- the production web build, served by nginx, which proxies `/api` and `/docs` to the API
+
+The first build takes about a minute, then later starts take seconds. Stop with
+**Ctrl+C**; `docker compose down -v` also deletes the data. You need Docker running, with
+`docker compose` (v2) on your `PATH`, and port 8080 free (or set `WEB_PORT`).
+
+### Development setup (Node + pnpm)
 
 **Prerequisites:**
 - Node **≥ 22.18** (`.nvmrc` pins 26)
@@ -282,8 +302,8 @@ The full reasoning, with the alternatives considered, is in the
   - an accessible custom confirm dialog
   - code-splitting the ArcGIS bundle
 - **Operations:**
-  - run the API and web in Docker Compose for one-command demos
-  - run migrations as a deploy step or job
+  - run migrations as a deploy step or job (Compose already runs them as a one-shot
+    `migrate` service before the API starts)
   - structured request logging and metrics
 
 ## Testing and CI

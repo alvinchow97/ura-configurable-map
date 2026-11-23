@@ -894,3 +894,45 @@ Written up as the README's [AI usage disclosure](../README.md#ai-usage-disclosur
   - The walkthrough's test row was deleted afterwards, and the container re-pointed at
     the main checkout.
 - **README candidate:** n/a
+
+### AI-024 — One-command Docker run
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #55
+- **Task:** Let reviewers run everything with only Docker (`docker compose up`), without
+  Node 22.18+ or pnpm 12, and keep the dev workflow unchanged.
+- **Output kept:**
+  - `apps/api/Dockerfile`, `apps/web/Dockerfile`, `apps/web/nginx.conf` and `.dockerignore`
+  - the new `migrate`, `api` and `web` services in `docker-compose.yml`
+  - a CI `docker` job (build, start, smoke test through nginx)
+  - README quick start, `.env.example`, `CLAUDE.md` and architecture notes
+- **Accepted:**
+  - **One origin through nginx** (`/api`, `/docs`, `/health` proxied), matching Vite's dev
+    proxy, so there's no CORS in any setup and the API needs no published port
+  - **Migrations as a one-shot `migrate` service** that the API waits for
+    (`service_completed_successfully`), keeping "migrations are an explicit step" rather
+    than running them on API start
+  - The API image runs the TS source directly (D11, no build). The web image is a Vite
+    build served by nginx with immutable caching for hashed assets and an SPA fallback.
+    Both have healthchecks, so `docker compose up --wait` and CI know when they're ready.
+  - **A CI smoke job**, so the reviewer path can't silently break
+- **Changed / rejected:**
+  - **AI mistake, caught by running the smoke script locally first:** it pulled the new
+    config's id with a greedy `sed` that matched the *owner's* `"id"`, so publish got a
+    404. Switched to `jq -r .id`.
+  - "Run the API and web in Docker Compose" moved from the README's *Further
+    improvements* to done.
+- **Verification:**
+  - `docker compose config` is valid. Images built in about 34 s (api 320 MB, web
+    120 MB). `docker compose up -d --wait` was healthy in about 12 s, and `migrate`
+    exited 0.
+  - Browser at http://localhost:8080:
+    - the default loaded (7 columns), and `/health` reported the database OK
+    - `/docs` Swagger listed all 8 operations, with no failed assets
+    - create (201 + Location) and publish (200) as Alice went **through the proxy**
+    - the **deep link served by nginx** opened it for Bob under Shared
+    - no console errors
+  - The CI smoke script ran locally and passed after the `jq` fix.
+  - Test rows were deleted and the app containers removed. The user's own "Live_Top"
+    configs in the local DB were left untouched.
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example
