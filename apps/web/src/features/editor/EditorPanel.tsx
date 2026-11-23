@@ -15,13 +15,16 @@ type Props = {
   onChange: (update: (body: Configuration) => Configuration) => void;
   onReset: () => void;
   onClose: () => void;
+  /** Opens "Save as…" (#13). */
+  onSaveAs: () => void;
   /** Validation issues for the draft, keyed by path ("symbolConfig.size.stops[1].value"). */
   issues: Record<string, string>;
 };
 
 /**
  * Side panel for editing a draft of the applied configuration. The map previews the draft
- * live (only while it's valid), and nothing is saved until "Save as…" (#13).
+ * live (only while it's valid), and nothing is saved until "Save as…" creates a new
+ * configuration. Configurations are immutable, so there's no "Save" over the original.
  */
 export const EditorPanel = ({
   baseName,
@@ -33,6 +36,7 @@ export const EditorPanel = ({
   onChange,
   onReset,
   onClose,
+  onSaveAs,
   issues,
 }: Props) => {
   const problemCount = Object.keys(issues).length;
@@ -85,9 +89,20 @@ export const EditorPanel = ({
             {isDirty ? "Previewing on the map." : "No changes yet."}
           </span>
         )}
-        <button type="button" onClick={onReset} disabled={!isDirty}>
-          Reset
-        </button>
+        <span className="editor__actions">
+          <button type="button" onClick={onReset} disabled={!isDirty}>
+            Reset
+          </button>
+          <button
+            type="button"
+            className="button--primary"
+            onClick={onSaveAs}
+            disabled={problemCount > 0}
+            title={problemCount > 0 ? "Fix the problems first" : undefined}
+          >
+            Save as…
+          </button>
+        </span>
       </div>
     </aside>
   );

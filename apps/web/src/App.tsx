@@ -6,12 +6,18 @@ import "@arcgis/map-components/components/arcgis-legend";
 import "@arcgis/map-components/components/arcgis-feature-table";
 import "@arcgis/map-components/components/arcgis-expand";
 import type { ArcgisMapCustomEvent } from "@arcgis/map-components";
-import { useConfiguration, useConfigurationList, useDefaultConfiguration } from "./api/queries.ts";
+import {
+  useConfiguration,
+  useConfigurationList,
+  useCreateConfiguration,
+  useDefaultConfiguration,
+} from "./api/queries.ts";
 import { StatusBar } from "./components/StatusBar.tsx";
 import { DATASET_ID, FEATURE_LAYER_URL } from "./config.ts";
 import { ConfigurationPicker } from "./features/configurations/ConfigurationPicker.tsx";
 import { useConfigParam } from "./features/configurations/url.ts";
 import { EditorPanel } from "./features/editor/EditorPanel.tsx";
+import { SaveDialog } from "./features/editor/SaveDialog.tsx";
 import { useDraft } from "./features/editor/useDraft.ts";
 import { useDebouncedValue } from "./hooks/useDebouncedValue.ts";
 import { useCurrentUserId } from "./identity/useCurrentUser.ts";
@@ -41,6 +47,25 @@ export default function App() {
   const draft = useDraft(activeConfiguration);
   const confirmDiscard = () =>
     !draft.isDirty || window.confirm("Discard your unsaved changes to this configuration?");
+
+  // Save as… (#13): a new, private configuration owned by the current user.
+  const [isSaveOpen, setSaveOpen] = useState(false);
+  const createConfiguration = useCreateConfiguration(DATASET_ID, userId);
+  const saveDraftAs = async ({
+    name,
+    description,
+  }: {
+    name: string;
+    description: string | null;
+  }) => {
+    if (!draft.body) return;
+    const created = await createConfiguration.mutateAsync({ name, description, body: draft.body });
+    // The new config becomes the active one (the URL too). The draft resets to it, so the
+    // editor stays open on the saved version with "no changes".
+    draft.reset();
+    select(created.id);
+    setSaveOpen(false);
+  };
 
   const handleSelect = (id: string) => {
     if (!confirmDiscard()) return;
@@ -180,6 +205,17 @@ export default function App() {
             onChange={draft.setDraft}
             onReset={draft.reset}
             onClose={closeEditor}
+            onSaveAs={() => setSaveOpen(true)}
+          />
+        )}
+        {isSaveOpen && activeConfiguration && (
+          <SaveDialog
+            initialName={`${activeConfiguration.name} (copy)`}
+            blockedReason={
+              userId ? null : "Choose a user to save: saved configurations belong to a user."
+            }
+            onSave={saveDraftAs}
+            onCancel={() => setSaveOpen(false)}
           />
         )}
       </div>

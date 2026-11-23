@@ -356,3 +356,89 @@ body {
 .columns__row .field-error {
   flex-basis: 100%;
 }
+
+.editor__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.button--primary {
+  background: #1f6f43 !important;
+  border-color: #1f6f43 !important;
+  color: #fff;
+}
+
+.dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 20px 24px;
+  border: 1px solid #d9dee3;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+  font-size: 14px;
+}
+
+.dialog::backdrop {
+  background: rgb(15 23 31 / 0.35);
+}
+
+.dialog h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.dialog label {
+  display: block;
+  margin: 14px 0 4px;
+  font-weight: 500;
+}
+
+.dialog input,
+.dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #c3cbd3;
+  border-radius: 4px;
+}
+
+.dialog [aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.dialog__errors {
+  margin: 12px 0 0;
+  padding: 8px 12px 8px 28px;
+  border-radius: 4px;
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.dialog__hint {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #fff4e5;
+  color: #8a4b00;
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dialog__actions button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid #c3cbd3;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.dialog__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
