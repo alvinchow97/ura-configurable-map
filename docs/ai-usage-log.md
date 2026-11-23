@@ -775,3 +775,48 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     - a **malformed id** → notice, and **Show standard view** cleared the link
   - The test rows were deleted, and the localStorage user cleared.
 - **README candidate:** [ ] accepted example  [ ] rejected/changed example
+
+### AI-021 — README, up-to-date architecture doc and exported diagrams
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #17
+- **Task:** Export the architecture diagram and write the README with every section the
+  brief requires.
+- **Output kept:**
+  - `README.md` (rewritten)
+  - `docs/architecture.md` (brought up to date with the build)
+  - `docs/diagrams/*.svg` (4 diagrams) + `docs/diagrams/README.md`
+- **Accepted:**
+  - The README is structured around the brief: a requirement → how-it's-met table, then
+    architecture, setup, a two-minute walkthrough, API, changes to the starter,
+    assumptions and trade-offs (pointing to the decision log), limitations,
+    improvements, testing and CI, and how it was built.
+  - The architecture doc is updated to match the build: the status, the system diagram
+    (shared contract, identity, live preview), the folder layout, the constraints, a
+    correct 422 example with request-relative paths, the unavailable-link branch in the
+    first-load flow, and the frontend and quality sections.
+- **Changed / rejected:**
+  - **Found when rendering the diagrams:**
+    - the system diagram (left-to-right) was too wide to read, so it's now top-to-bottom
+    - long subgraph titles were clipped, so they're shortened and the details moved into
+      nodes
+    - "&" showed literally as `&amp;`, so it's reworded as "and"
+    - the exported system SVG **wasn't valid XML** (Mermaid writes `<br>` inside
+      foreignObject), so it would have shown as a broken image on GitHub. Fixed to
+      `<br/>` and documented in `docs/diagrams/README.md`.
+  - The AI's draft README said "`corepack enable`" for pnpm. That's wrong for Node 26,
+    which no longer bundles corepack (as found in #1), so it was corrected to
+    `npm i -g pnpm@12`.
+  - The AI's first edit cross-referenced the Dependabot policy to "D12". It was #34, and
+    the reference was corrected.
+- **Verification:**
+  - Every relative link and anchor in the README and the architecture doc resolves
+    (scripted check).
+  - Every `pnpm` command the README mentions exists in `package.json`.
+  - All 4 Mermaid blocks render with Mermaid 11.4.1, all 4 SVGs parse as XML, and they
+    display as plain `<img>` elements (as on GitHub).
+  - The test counts (30 + 81 + 117 = 228) and version claims (Vite 8, TS 6.0, ArcGIS
+    5.1.27) were checked against the repo.
+  - Not yet verified: a fresh-clone setup following the README word for word. That's #19.
+- **README candidate:** [ ] accepted example  [x] rejected/changed example (invalid
+  SVG found by rendering, not by reading)
