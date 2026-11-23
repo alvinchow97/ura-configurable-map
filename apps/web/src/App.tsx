@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { isNumericField, validateConfiguration } from "@configurable-map/config-schema";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer";
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-legend";
@@ -10,8 +11,12 @@ import { StatusBar } from "./components/StatusBar.tsx";
 import { DATASET_ID, FEATURE_LAYER_URL } from "./config.ts";
 import { ConfigurationPicker } from "./features/configurations/ConfigurationPicker.tsx";
 import { useConfigParam } from "./features/configurations/url.ts";
+import { EditorPanel } from "./features/editor/EditorPanel.tsx";
+import { useDraft } from "./features/editor/useDraft.ts";
+import { useDebouncedValue } from "./hooks/useDebouncedValue.ts";
 import { useCurrentUserId } from "./identity/useCurrentUser.ts";
 import { configure } from "./map/configure.ts";
+import { fetchFieldRange, toDatasetFields } from "./map/fields.ts";
 
 export default function App() {
   const [layer, setLayer] = useState<FeatureLayer | null>(null);
@@ -30,15 +35,57 @@ export default function App() {
   const activeConfiguration = activeQuery.data;
 
   const list = useConfigurationList(DATASET_ID, userId);
-  const handleSelect = (id: string) => select(id === defaultConfiguration.data?.id ? null : id);
 
-  // Apply the active configuration whenever it, the layer or the table changes. The
-  // starter did this in the table's ref callback, which re-ran on every render.
+  // Editing (#11): a draft copy of the active configuration, previewed on the map.
+  const [isEditing, setEditing] = useState(false);
+  const draft = useDraft(activeConfiguration);
+  const confirmDiscard = () =>
+    !draft.isDirty || window.confirm("Discard your unsaved changes to this configuration?");
+
+  const handleSelect = (id: string) => {
+    if (!confirmDiscard()) return;
+    draft.reset();
+    select(id === defaultConfiguration.data?.id ? null : id);
+  };
+  const closeEditor = () => {
+    if (!confirmDiscard()) return;
+    draft.reset();
+    setEditing(false);
+  };
+
+  // Warn before leaving the page with unsaved edits.
   useEffect(() => {
-    if (layer && table && activeConfiguration) {
-      configure(layer, table, activeConfiguration.body);
-    }
-  }, [layer, table, activeConfiguration]);
+    if (!draft.isDirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [draft.isDirty]);
+
+  // The layer's fields, in the REST form the shared validators use.
+  const fields = useMemo(() => (layer ? toDatasetFields(layer.fields) : []), [layer]);
+  const numericFields = useMemo(() => fields.filter(isNumericField), [fields]);
+  const getRange = useCallback(
+    (field: string) => (layer ? fetchFieldRange(layer, field) : Promise.resolve(null)),
+    [layer],
+  );
+
+  // The same rules as the API (structure + fields), so problems show while editing.
+  const issues = useMemo(() => {
+    if (!draft.body) return {};
+    const result = validateConfiguration(draft.body, fields.length ? fields : undefined);
+    return result.success ? {} : Object.fromEntries(result.issues.map((i) => [i.path, i.message]));
+  }, [draft.body, fields]);
+
+  // What the map shows: the draft (or the saved config when not editing), debounced so
+  // typing stays smooth, and applied only while valid. An invalid draft leaves the last
+  // valid version on the map. The starter applied configs in the table's ref callback,
+  // which re-ran on every render.
+  const previewBody = useDebouncedValue(draft.body, 150);
+  useEffect(() => {
+    if (!layer || !table || !previewBody) return;
+    if (!validateConfiguration(previewBody, fields.length ? fields : undefined).success) return;
+    configure(layer, table, previewBody);
+  }, [layer, table, previewBody, fields]);
 
   const handleReady = useCallback((event: ArcgisMapCustomEvent<void>) => {
     const view = event.target.view;
@@ -88,25 +135,53 @@ export default function App() {
           isLoading={list.isPending}
           hasError={list.isError}
         />
+        <button
+          type="button"
+          className="toolbar-button"
+          aria-pressed={isEditing}
+          disabled={!activeConfiguration}
+          onClick={() => (isEditing ? closeEditor() : setEditing(true))}
+        >
+          {isEditing ? "Close editor" : "Edit"}
+        </button>
       </StatusBar>
-      <arcgis-map
-        id="map"
-        basemap="topo-vector"
-        onarcgisViewReadyChange={handleReady}
-        style={{ flex: 1, minHeight: 0 }}
-      >
-        <arcgis-expand slot="bottom-left" expanded>
-          <arcgis-legend />
-        </arcgis-expand>
-      </arcgis-map>
-      {layer && (
-        <arcgis-feature-table
-          ref={setTable}
-          referenceElement="map"
-          layer={layer}
-          style={{ height: "40vh" }}
-        />
-      )}
+      <div className="workspace">
+        <div className="workspace__main">
+          <arcgis-map
+            id="map"
+            basemap="topo-vector"
+            onarcgisViewReadyChange={handleReady}
+            style={{ flex: 1, minHeight: 0 }}
+          >
+            {/* "floating": the default "auto" mode turns into a full-screen drawer when
+                the editor narrows the map, covering it. */}
+            <arcgis-expand slot="bottom-left" expanded mode="floating">
+              <arcgis-legend />
+            </arcgis-expand>
+          </arcgis-map>
+          {layer && (
+            <arcgis-feature-table
+              ref={setTable}
+              referenceElement="map"
+              layer={layer}
+              style={{ height: "40vh" }}
+            />
+          )}
+        </div>
+        {isEditing && activeConfiguration && draft.body && (
+          <EditorPanel
+            baseName={activeConfiguration.name}
+            draft={draft.body}
+            isDirty={draft.isDirty}
+            numericFields={numericFields}
+            getRange={getRange}
+            issues={issues}
+            onChange={draft.setDraft}
+            onReset={draft.reset}
+            onClose={closeEditor}
+          />
+        )}
+      </div>
     </div>
   );
 }
