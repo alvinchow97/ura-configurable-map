@@ -1,11 +1,15 @@
 import type { Configuration, DatasetField } from "@configurable-map/config-schema";
 import type { FieldRange } from "../../map/fields.ts";
-import { SymbologyEditor } from "./SymbologyEditor.tsx";
+import { scoped, SymbologyEditor } from "./SymbologyEditor.tsx";
+import { TableEditor } from "./TableEditor.tsx";
 
 type Props = {
   baseName: string;
   draft: Configuration;
   isDirty: boolean;
+  /** All layer fields (table columns can be any type). */
+  fields: readonly DatasetField[];
+  /** Numeric fields only (ramps). */
   numericFields: readonly DatasetField[];
   getRange: (field: string) => Promise<FieldRange | null>;
   onChange: (update: (body: Configuration) => Configuration) => void;
@@ -18,12 +22,12 @@ type Props = {
 /**
  * Side panel for editing a draft of the applied configuration. The map previews the draft
  * live (only while it's valid), and nothing is saved until "Save as…" (#13).
- * #12 adds the attribute table section here.
  */
 export const EditorPanel = ({
   baseName,
   draft,
   isDirty,
+  fields,
   numericFields,
   getRange,
   onChange,
@@ -55,6 +59,17 @@ export const EditorPanel = ({
           issues={issues}
           onChange={(update) =>
             onChange((body) => ({ ...body, symbolConfig: update(body.symbolConfig) }))
+          }
+        />
+        <TableEditor
+          columns={draft.tableConfig.columns}
+          fields={fields}
+          issues={scoped(issues, "tableConfig.columns")}
+          onChange={(update) =>
+            onChange((body) => ({
+              ...body,
+              tableConfig: { ...body.tableConfig, columns: update(body.tableConfig.columns) },
+            }))
           }
         />
       </div>

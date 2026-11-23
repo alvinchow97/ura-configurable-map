@@ -567,3 +567,38 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     - no console errors
 - **README candidate:** [ ] accepted example  [x] rejected/changed example (D12
   revision with a measured cost)
+
+### AI-016 — Attribute table editor (show/hide + reorder)
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #12
+- **Task:** A checklist of fields with up/down reordering, and a live table preview.
+- **Output kept:**
+  - `apps/web/src/features/editor/{TableEditor.tsx,columns.ts}` and their tests
+  - the `EditorPanel` wiring, styles, and the `CLAUDE.md` note
+- **Accepted:**
+  - It edits the config's own model directly (`columns` = the ordered list of visible
+    fields), with no parallel UI state to keep in sync
+  - Visible columns first, in table order, then hidden fields in layer order
+  - Ticking appends to the end, and "Show all" keeps the current order
+  - A filter box, because 56 fields is too many to scroll
+  - Rows **keyed by field name**, so the moved row keeps its DOM node and keyboard focus
+    stays on the ↑/↓ button
+  - The same draft, preview and validation path as #11, so hiding every column shows
+    the API's own "At least one column must be shown"
+- **Changed / rejected:** Drag-and-drop reordering was left out on purpose. Buttons are
+  keyboard-accessible with no library. It's noted as an extension on top of the same
+  `moveColumn()`.
+- **Verification:**
+  - 75 web tests pass (20 new): ordering, labels with aliases, unavailable columns,
+    show/hide idempotence, clamped moves, immutability, show-all order, filtering, a
+    **focus-retention** test, and inline messages.
+  - In the browser at 1440×900:
+    - keyboard: a click plus two Enter presses moved Height from 5th to 2nd, **focus
+      stayed on the button**, and the live table reordered
+    - filtering "stat" showed only Status, and ticking it added it at the end
+    - unticking Sci_Name removed it from the table
+    - hiding everything showed the error while the **table kept its last valid layout**
+    - Reset restored the 7 saved columns, with no console errors
+- **README candidate:** [ ] accepted example  [x] rejected/changed example (no
+  drag-and-drop, on purpose)

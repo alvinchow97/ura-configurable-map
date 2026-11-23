@@ -173,6 +173,7 @@ export default function App() {
             baseName={activeConfiguration.name}
             draft={draft.body}
             isDirty={draft.isDirty}
+            fields={fields}
             numericFields={numericFields}
             getRange={getRange}
             issues={issues}
