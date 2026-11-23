@@ -35,6 +35,9 @@ pnpm monorepo (Node >= 22.18, pnpm 12 pinned via `packageManager`):
   explicit `.ts` extensions (`allowImportingTsExtensions` in the base tsconfig).
 
 Tests use **Vitest**. `pnpm test` runs each package's `test` script if it has one.
+- `apps/web`: unit tests, plus component tests with React Testing Library. Put
+  `// @vitest-environment jsdom` at the top of `*.test.tsx`. ArcGIS isn't rendered in
+  tests, so keep logic in pure functions and plain components.
 - `packages/config-schema`: unit tests.
 - `apps/api`: integration tests that call `buildApp()` and `app.inject()` against a
   **real Postgres** (`TEST_DATABASE_URL`, defaulting to the compose `configmap_test`
@@ -148,6 +151,17 @@ Tooling notes:
     not in the list is hidden**
   - Keep this shape as schema **v1** (decision D7) so the provided helper keeps working.
     Extend it through `schemaVersion`, don't change it silently.
+- **Which config is active** (`App.tsx`): `?config=<id>` if present, otherwise the
+  dataset default. `features/configurations/url.ts` `useConfigParam()` syncs it with the
+  URL: picking pushes a history entry, Back/Forward work, and reload keeps it. Picking the
+  default **removes** the param, so the base URL means "default".
+- **Picker** (`features/configurations/ConfigurationPicker.tsx`): a native `<select>` with
+  optgroups, fed by **one** `scope=all` request that `groupConfigurations()` splits into
+  Standard (system), My configurations (own, private or published) and Shared (others'
+  published). `useConfiguration(id)` fetches the body, with `keepPreviousData` so the
+  map doesn't flash while switching.
+- Identity in the web is read only through `identity/useCurrentUser.ts` (anonymous
+  until #14). Query keys include the user id, because visibility depends on the caller.
 - **Where configs get applied:** in `App.tsx`, a `useEffect` keyed on
   `[layer, table, activeConfiguration]`. The table element is held in **state**
   (`ref={setTable}`), not a ref, so a config that arrives after the table mounts still

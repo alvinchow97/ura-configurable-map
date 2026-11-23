@@ -1,7 +1,10 @@
 import type { ConfigurationResponse } from "@configurable-map/config-schema";
+import type { ReactNode } from "react";
 import { ApiError } from "../api/client.ts";
 
 type Props = {
+  /** Controls shown next to the title, e.g. the configuration picker. */
+  children?: ReactNode;
   configuration: ConfigurationResponse | undefined;
   isLoading: boolean;
   error: Error | null;
@@ -9,19 +12,19 @@ type Props = {
 };
 
 /**
- * Header showing which configuration is applied, or why none is. When loading fails,
- * the map still works: it shows the dataset with the default symbol and all columns.
- * #10 adds the configuration picker here.
+ * App header: title, controls, and the applied configuration's status. When loading
+ * fails, the map still works: it shows the dataset with the default symbol and all
+ * columns, or keeps the configuration that was applied before.
  */
-export const StatusBar = ({ configuration, isLoading, error, onRetry }: Props) => (
+export const StatusBar = ({ children, configuration, isLoading, error, onRetry }: Props) => (
   <header className="status-bar">
     <h1 className="status-bar__title">Configurable Trees</h1>
+    {children}
     <div className="status-bar__state" role="status" aria-live="polite">
       {isLoading && <span className="status-bar__muted">Loading configuration…</span>}
-      {!isLoading && configuration && (
-        <span>
-          Configuration: <strong>{configuration.name}</strong>
-          {configuration.isDefault && <span className="badge">default</span>}
+      {!isLoading && !error && configuration?.description && (
+        <span className="status-bar__muted" title={configuration.description}>
+          {configuration.description}
         </span>
       )}
       {!isLoading && error && (

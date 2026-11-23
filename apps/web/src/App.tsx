@@ -5,9 +5,12 @@ import "@arcgis/map-components/components/arcgis-legend";
 import "@arcgis/map-components/components/arcgis-feature-table";
 import "@arcgis/map-components/components/arcgis-expand";
 import type { ArcgisMapCustomEvent } from "@arcgis/map-components";
-import { useDefaultConfiguration } from "./api/queries.ts";
+import { useConfiguration, useConfigurationList, useDefaultConfiguration } from "./api/queries.ts";
 import { StatusBar } from "./components/StatusBar.tsx";
 import { DATASET_ID, FEATURE_LAYER_URL } from "./config.ts";
+import { ConfigurationPicker } from "./features/configurations/ConfigurationPicker.tsx";
+import { useConfigParam } from "./features/configurations/url.ts";
+import { useCurrentUserId } from "./identity/useCurrentUser.ts";
 import { configure } from "./map/configure.ts";
 
 export default function App() {
@@ -15,10 +18,19 @@ export default function App() {
   // Kept in state (not a ref), so mounting the table re-runs the effect that applies the config.
   const [table, setTable] = useState<HTMLArcgisFeatureTableElement | null>(null);
 
-  // First start: load the default configuration from the API (#9).
-  // #10 adds choosing another one, and #16 adds opening one from a ?config= link.
+  const userId = useCurrentUserId();
+
+  // Which configuration is applied: the one in ?config= if set (picker choice, reload,
+  // Back/Forward), otherwise the dataset's default (#9). Selecting the default clears the
+  // param, so the base URL always means "default".
+  const [selectedId, select] = useConfigParam();
   const defaultConfiguration = useDefaultConfiguration(DATASET_ID);
-  const activeConfiguration = defaultConfiguration.data;
+  const selectedConfiguration = useConfiguration(selectedId, userId);
+  const activeQuery = selectedId ? selectedConfiguration : defaultConfiguration;
+  const activeConfiguration = activeQuery.data;
+
+  const list = useConfigurationList(DATASET_ID, userId);
+  const handleSelect = (id: string) => select(id === defaultConfiguration.data?.id ? null : id);
 
   // Apply the active configuration whenever it, the layer or the table changes. The
   // starter did this in the table's ref callback, which re-ran on every render.
@@ -63,10 +75,20 @@ export default function App() {
     <div className="app">
       <StatusBar
         configuration={activeConfiguration}
-        isLoading={defaultConfiguration.isPending}
-        error={defaultConfiguration.error}
-        onRetry={() => void defaultConfiguration.refetch()}
-      />
+        // Also "loading" while showing the previous config as a placeholder during a switch.
+        isLoading={activeQuery.isPending || activeQuery.isPlaceholderData}
+        error={activeQuery.error}
+        onRetry={() => void activeQuery.refetch()}
+      >
+        <ConfigurationPicker
+          items={list.data?.items}
+          currentUserId={userId}
+          value={selectedId ?? defaultConfiguration.data?.id ?? null}
+          onChange={handleSelect}
+          isLoading={list.isPending}
+          hasError={list.isError}
+        />
+      </StatusBar>
       <arcgis-map
         id="map"
         basemap="topo-vector"
