@@ -19,7 +19,10 @@ When you depart from a decision, update the decision log in the same PR.
 ## Current state vs. target
 
 pnpm monorepo (Node >= 22.18, pnpm 12 pinned via `packageManager`):
-- `apps/web`: the starter (Vite + React 19 + TS), moved here unchanged. **Working.**
+- `apps/web`: the starter (Vite 8 + React 19 + TS). It loads its configuration from the
+  API (#9) through a typed client (`src/api/client.ts`) and TanStack Query hooks
+  (`src/api/queries.ts`). In dev, Vite proxies `/api` to the API (`vite.config.ts`, using
+  `API_PORT`), so there's no CORS. `VITE_API_BASE_URL` points the app at another origin.
 - `apps/api`: Fastify 5 + Zod (`fastify-type-provider-zod`) on PostgreSQL. **Scaffold
   working** (#5): `/health` (with a DB check), OpenAPI 3.1 + Swagger UI at `/docs`
   (`/docs/json`), and RFC 7807 errors. Drizzle schema, migrations and seed added in #6. Read endpoints in #7, create in #8. Publish (#15) comes next.
@@ -122,7 +125,7 @@ Tooling notes:
 - **Map data never goes through our backend.** `apps/web/src/App.tsx` builds a `FeatureLayer`
   directly against Esri's public Landscape_Trees FeatureServer (1,148 points). Field
   names such as `Leaf_Area`, `Leaf_Bmass`, `Height` and `C_Storage` come from that
-  service (`<FEATURE_LAYER_URL>?f=json`). The planned API stores only configurations.
+  service (`<FEATURE_LAYER_URL>?f=json`). The API stores only configurations.
 - **`packages/config-schema` is the contract.** `Configuration` = `symbolConfig`
   (optional `size` / `color`, each a numeric `field` + `stops`) + `tableConfig.columns`.
   - Validation has two layers:
@@ -132,8 +135,12 @@ Tooling notes:
       field snapshot: fields must exist, and ramp fields must be numeric (not OID or date).
   - `validateConfiguration()` and `formatIssues()` return `{ path: "a.b[1].c", message }`
     issues. These are meant for both API 422 responses and the web editor's inline errors.
-  - `apps/web` imports the type only, so Zod stays out of the bundle.
-- **`apps/web/src/configuration.ts` holds `configure(layer, table, config)`**, the
+  - `src/api.ts` there is the **HTTP contract**: request and response DTOs, `Problem`,
+    `VISIBILITIES` and `LIST_SCOPES`. The API validates against it and generates OpenAPI
+    from it (re-exported in `apps/api/src/schemas`), and the web uses the same types.
+  - `apps/web` imports types only (`import type`), so Zod stays out of the bundle.
+    Responses aren't validated at runtime in the browser (decision D12).
+- **`apps/web/src/map/configure.ts` holds `configure(layer, table, config)`**, the
   starter's helper, which needs ArcGIS. It applies a config:
   - size and colour become ArcGIS visual variables on a `UniqueValueRenderer` with no
     unique values, which in practice acts like a simple renderer
@@ -141,9 +148,17 @@ Tooling notes:
     not in the list is hidden**
   - Keep this shape as schema **v1** (decision D7) so the provided helper keeps working.
     Extend it through `schemaVersion`, don't change it silently.
-- **Where configs get applied:** the starter calls `configure` inside the
-  `<arcgis-feature-table>` ref callback, which re-runs on every render. The planned
-  approach is a `useEffect` keyed on the active config.
+- **Where configs get applied:** in `App.tsx`, a `useEffect` keyed on
+  `[layer, table, activeConfiguration]`. The table element is held in **state**
+  (`ref={setTable}`), not a ref, so a config that arrives after the table mounts still
+  gets applied. The starter did this in the ref callback, which re-ran on every render.
+- **Web errors:** every failed request becomes an `ApiError` (`status`, `title`,
+  `detail`, `errors[]`):
+  - a problem+json body is parsed
+  - 502/503/504 = "API unavailable", which is what the Vite proxy returns when the API is down
+  - a fetch failure = status 0 "Network error"
+  - Queries don't retry 4xx. If the default config fails to load, the map still works
+    with the default symbol and all columns, and `StatusBar` offers Retry.
 - ArcGIS SDK v5 web components (`<arcgis-map>`, `<arcgis-feature-table>`, etc.) are
   registered by side-effect imports in `App.tsx`. Their JSX types come from the
   `/// <reference types="@arcgis/map-components/types/react" />` line in `apps/web/src/main.tsx`.

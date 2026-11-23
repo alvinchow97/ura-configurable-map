@@ -1,29 +1,12 @@
-import { z } from "zod";
+import type { ProblemIssue } from "@configurable-map/config-schema";
 
-/**
- * RFC 7807 "Problem Details" (application/problem+json): the single error format of the API.
- * `errors` is our extension member for field-level issues. It uses the same
- * { path, message } shape as @configurable-map/config-schema's validators, so the web app
- * can show server errors next to the right form field.
- */
-export const problemIssueSchema = z.object({
-  path: z.string().describe('Location of the problem, e.g. "body.symbolConfig.size.field"'),
-  message: z.string(),
-});
-
-export const problemSchema = z
-  .object({
-    type: z.string().describe('URI identifying the problem type ("about:blank" = see title)'),
-    title: z.string().describe("Short, human-readable summary of the problem type"),
-    status: z.number().int().describe("HTTP status code"),
-    detail: z.string().optional().describe("Explanation specific to this occurrence"),
-    instance: z.string().optional().describe("Request path that produced the problem"),
-    errors: z.array(problemIssueSchema).optional(),
-  })
-  .meta({ id: "Problem" });
-
-export type Problem = z.infer<typeof problemSchema>;
-export type ProblemIssue = z.infer<typeof problemIssueSchema>;
+// The problem schema itself is part of the shared HTTP contract (config-schema/src/api.ts).
+export {
+  problemIssueSchema,
+  problemSchema,
+  type Problem,
+  type ProblemIssue,
+} from "@configurable-map/config-schema";
 
 export const PROBLEM_CONTENT_TYPE = "application/problem+json";
 

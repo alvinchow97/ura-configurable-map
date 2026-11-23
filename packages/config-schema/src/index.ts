@@ -24,3 +24,23 @@ export {
   type ConfigurationIssue,
   type ValidationResult,
 } from "./validate.ts";
+export {
+  LIST_SCOPES,
+  VISIBILITIES,
+  configurationListResponseSchema,
+  configurationResponseSchema,
+  configurationSummarySchema,
+  createConfigurationRequestSchema,
+  ownerSchema,
+  problemIssueSchema,
+  problemSchema,
+  type ConfigurationListResponse,
+  type ConfigurationResponse,
+  type ConfigurationSummary,
+  type CreateConfigurationRequest,
+  type ListScope,
+  type Owner,
+  type Problem,
+  type ProblemIssue,
+  type Visibility,
+} from "./api.ts";
