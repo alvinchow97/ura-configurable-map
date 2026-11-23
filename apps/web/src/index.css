@@ -442,3 +442,22 @@ body {
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+.user-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.user-switcher label {
+  color: #6b7785;
+}
+
+.user-switcher select {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid #c3cbd3;
+  border-radius: 4px;
+  background: #fff;
+}

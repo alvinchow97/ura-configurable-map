@@ -5,6 +5,7 @@ import type {
   ListScope,
   Problem,
   ProblemIssue,
+  UserListResponse,
 } from "@configurable-map/config-schema";
 
 /**
@@ -99,6 +100,9 @@ const toApiError = async (response: Response): Promise<ApiError> => {
 const enc = encodeURIComponent;
 
 export const api = {
+  /** Demo users for the "Viewing as" switcher (stub identity, #14). */
+  listUsers: (options?: RequestOptions) => request<UserListResponse>("/api/users", options),
+
   getDefaultConfiguration: (datasetId: string, options?: RequestOptions) =>
     request<ConfigurationResponse>(
       `/api/datasets/${enc(datasetId)}/configurations/default`,

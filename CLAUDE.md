@@ -161,10 +161,15 @@ Tooling notes:
   Standard (system), My configurations (own, private or published) and Shared (others'
   published). `useConfiguration(id)` fetches the body, with `keepPreviousData` so the
   map doesn't flash while switching.
-- Identity in the web is read only through `identity/useCurrentUser.ts`: the user id
-  is kept in localStorage (`configurable-map:userId`), and other tabs stay in sync. #14
-  adds the visible switcher that calls `setCurrentUserId()`. Query keys include the user
-  id, because visibility depends on the caller.
+- **Identity in the web** (stub, D4): the "Viewing as" switcher (`identity/UserSwitcher.tsx`,
+  badged "demo, not secure") lists `GET /api/users` and calls `setCurrentUserId()`.
+  - Components read the user only through `identity/useCurrentUser.ts`: localStorage
+    `configurable-map:userId`, synced across tabs.
+  - Query keys include the user id, because visibility depends on the caller.
+  - Switching to a user who can't see the active private config falls back to the
+    default (`identity/switching.ts` `isVisibleTo`), instead of showing them a 404.
+  - A stored id the API doesn't know (e.g. after a DB reset) is cleared, because the API
+    401s unknown ids.
 - **Editor** (`features/editor/`, #11):
   - "Edit" opens a side panel on a **draft** (`useDraft`) of the active config. The saved
     config is untouched until "Save as…" (#13).

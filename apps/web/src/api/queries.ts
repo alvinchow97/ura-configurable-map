@@ -29,6 +29,7 @@ export const createQueryClient = () =>
 
 /** Query keys in one place, so invalidation (e.g. after a save) can't miss a variant. */
 export const queryKeys = {
+  users: ["users"] as const,
   all: ["configurations"] as const,
   default: (datasetId: string) => [...queryKeys.all, "default", datasetId] as const,
   // Includes the user: visibility depends on who asks (a private config 404s for others).
@@ -77,3 +78,11 @@ export const useCreateConfiguration = (datasetId: string, userId: string | null)
     },
   });
 };
+
+/** The demo users (stub identity). They never change at runtime, so they're cached for good. */
+export const useUsers = () =>
+  useQuery({
+    queryKey: queryKeys.users,
+    queryFn: ({ signal }) => api.listUsers({ signal }),
+    staleTime: Infinity,
+  });

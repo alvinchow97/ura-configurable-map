@@ -188,8 +188,8 @@ with Swagger UI at `/docs`.
 | Method & path | Purpose | Notes |
 |---|---|---|
 | `GET /health` | Liveness + DB check | |
-| `GET /api/me` | Current (stub) user | from `X-User-Id` |
-| `GET /api/users` | Demo users for the switcher | stub-only, remove with real auth |
+| `GET /api/me` | Current (stub) user | `{ user: User \| null }` from `X-User-Id`. An unknown id → 401 |
+| `GET /api/users` | Demo users for the switcher | `{ items: User[] }`. Stub-only: remove it with real auth |
 | `GET /api/datasets/:datasetId/configurations/default` | The default config | called on first load |
 | `GET /api/datasets/:datasetId/configurations?scope=` | List configs visible to the caller | `scope`: `all` (default: system + published + own) \| `system` \| `mine` (401 without identity) \| `published` (all published). Returns `{ items: ConfigurationSummary[] }` without `body` |
 | `GET /api/configurations/:id` | Full config | 404 if private and caller isn't the owner (we don't reveal that it exists). A malformed or unknown `X-User-Id` → 401 on any route |

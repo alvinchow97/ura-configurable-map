@@ -21,6 +21,10 @@ export const registerOpenApi = async (app: FastifyInstance) => {
       },
       tags: [
         { name: "configurations", description: "Saved display configurations" },
+        {
+          name: "identity",
+          description: "Stub identity for the demo: X-User-Id, NOT authentication",
+        },
         { name: "system", description: "Health and operational endpoints" },
       ],
     },

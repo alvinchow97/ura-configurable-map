@@ -650,3 +650,39 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - The test row was deleted from the dev DB, and the localStorage user cleared.
 - **README candidate:** [x] accepted example (Save as over immutable configs)
   [x] rejected/changed example (the select-all UX fix found by testing)
+
+### AI-018 — Stub identity: "Viewing as" user switcher
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #14
+- **Task:** A user switcher + X-User-Id plugin (401 if unknown on writes), persisted in
+  localStorage, clearly documented as not secure. Most of the plumbing had already landed
+  in #7 (the header hook), #8 (writes require a user) and #13 (localStorage). This PR
+  completes it.
+- **Output kept:**
+  - API: `routes/users.ts` (`GET /api/users`, `GET /api/me`), `userRepository.list()`,
+    the shared `User`/`UserList`/`Me` schemas, an "identity" OpenAPI tag, and 5 tests
+  - Web: `identity/{UserSwitcher.tsx,switching.ts}`, `useUsers`, `api.listUsers`, the
+    `StatusBar` trailing slot, the `App.tsx` wiring, and 8 tests
+  - the `CLAUDE.md` and architecture §5 rows
+- **Accepted:**
+  - The switcher sits in the header with a visible **"demo, not secure"** badge and a
+    tooltip. The API docs tag the endpoints "Stub identity … NOT authentication".
+  - **Switching to a user who can't see the active private config falls back to the
+    default** (a pure `isVisibleTo()`), rather than showing a 404
+  - A **stale stored id is cleared**. The API deliberately 401s unknown ids (#7), so
+    without this a DB reset would break every request.
+- **Changed / rejected:** Nothing rejected. The original issue scope had mostly been
+  delivered earlier (see #7, #13), which is recorded in those PRs.
+- **Verification:**
+  - API: 72 tests (5 new). Web: 98 tests (8 new), covering the switcher options and
+    change events, the not-secure note, `isVisibleTo` and `listUsers`.
+  - In the browser at 1440×900:
+    - switched to Alice, saved a private configuration, and it appeared in "My
+      configurations"
+    - **switching to Bob while it was on screen** fell back to the default (URL cleared,
+      no error), and it wasn't in his list
+    - switching back to Alice listed it again
+    - a **stale stored id** was cleared on reload: Anonymous, default config, no error
+  - The test row was deleted from the dev DB.
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example
