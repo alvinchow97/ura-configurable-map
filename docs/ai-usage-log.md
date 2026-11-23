@@ -732,3 +732,46 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - The test row was deleted from the dev DB.
 - **README candidate:** [x] accepted example (guarded UPDATE for race-free publish)
   [ ] rejected/changed example
+
+### AI-020 — Share links and unavailable-link handling
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #16
+- **Task:** A `?config=<id>` deep link plus a copy button. Opening the link as another
+  user loads the published config, and private links show a not-found message.
+- **Output kept:**
+  - `features/configurations/{share.ts,ShareControl.tsx,UnavailableLinkNotice.tsx}` and
+    their tests
+  - the `App.tsx` fallback logic, styles, and the `CLAUDE.md` notes
+- **Accepted:**
+  - The deep link itself already worked from #10. This PR adds **Copy link** (the
+    clipboard API, a "Link copied" confirmation, and a manual-copy field if the
+    clipboard is blocked).
+  - Copy link is **disabled for private configs**, with the reason given: only the owner
+    could open such a link.
+  - **Unavailable link → the standard view + a notice** instead of an unstyled map and a
+    bare error. 404 and 400 count as unavailable. 5xx and network errors keep the
+    Retry path.
+  - The wording ("may be private, or the link may be wrong") **doesn't reveal existence**,
+    consistent with the API's 404-not-403. Anonymous users get a "choose your user in
+    'Viewing as'" hint.
+  - Switching to the owner on a private link loads it, because query keys include the user.
+- **Changed / rejected:** Nothing rejected. Two found-in-testing notes:
+  - the page's accessibility snapshot lagged after navigation, so a click was made by
+    on-screen position instead
+  - the copy really wrote to the OS clipboard, but the browser didn't allow reading it
+    back, so the exact URL is asserted in unit tests instead
+- **Verification:**
+  - 117 web tests (11 new): share URL rules (the default uses the plain URL; the hash is
+    dropped), shareability, the unavailable-link classification (404/400 yes;
+    502/network no), the copy flow with a timed confirmation, private-disabled, the
+    clipboard-failure fallback, and the notice wording and dismiss.
+  - In the browser at 1440×900:
+    - a link to a **deleted** config → notice + standard view
+    - Alice → **Copy link** → "Link copied"
+    - **Bob opening the published link** → loaded under Shared
+    - **Bob opening Alice's private link** → notice + standard view
+    - **switching to Alice** on that link → it loaded, with Copy link disabled
+    - a **malformed id** → notice, and **Show standard view** cleared the link
+  - The test rows were deleted, and the localStorage user cleared.
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example

@@ -18,6 +18,9 @@ import { StatusBar } from "./components/StatusBar.tsx";
 import { DATASET_ID, FEATURE_LAYER_URL } from "./config.ts";
 import { ConfigurationPicker } from "./features/configurations/ConfigurationPicker.tsx";
 import { PublishControl } from "./features/configurations/PublishControl.tsx";
+import { isUnavailableLink } from "./features/configurations/share.ts";
+import { ShareControl } from "./features/configurations/ShareControl.tsx";
+import { UnavailableLinkNotice } from "./features/configurations/UnavailableLinkNotice.tsx";
 import { useConfigParam } from "./features/configurations/url.ts";
 import { EditorPanel } from "./features/editor/EditorPanel.tsx";
 import { SaveDialog } from "./features/editor/SaveDialog.tsx";
@@ -51,7 +54,10 @@ export default function App() {
   const [selectedId, select] = useConfigParam();
   const defaultConfiguration = useDefaultConfiguration(DATASET_ID);
   const selectedConfiguration = useConfiguration(selectedId, userId);
-  const activeQuery = selectedId ? selectedConfiguration : defaultConfiguration;
+  // A ?config= link this user can't open (private, missing, malformed) falls back to the
+  // default with a notice (#16), rather than an unstyled map and a bare error.
+  const linkUnavailable = selectedId !== null && isUnavailableLink(selectedConfiguration.error);
+  const activeQuery = selectedId && !linkUnavailable ? selectedConfiguration : defaultConfiguration;
   const activeConfiguration = activeQuery.data;
 
   const list = useConfigurationList(DATASET_ID, userId);
@@ -186,7 +192,7 @@ export default function App() {
         <ConfigurationPicker
           items={list.data?.items}
           currentUserId={userId}
-          value={selectedId ?? defaultConfiguration.data?.id ?? null}
+          value={(linkUnavailable ? null : selectedId) ?? defaultConfiguration.data?.id ?? null}
           onChange={handleSelect}
           isLoading={list.isPending}
           hasError={list.isError}
@@ -212,7 +218,11 @@ export default function App() {
               : null
           }
         />
+        <ShareControl configuration={activeConfiguration} />
       </StatusBar>
+      {linkUnavailable && (
+        <UnavailableLinkNotice isAnonymous={userId === null} onDismiss={() => select(null)} />
+      )}
       <div className="workspace">
         <div className="workspace__main">
           <arcgis-map
