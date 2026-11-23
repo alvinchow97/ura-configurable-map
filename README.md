@@ -5,7 +5,26 @@ users **save, reuse and share configurations** that control how the Landscape Tr
 dataset is shown on the map (point colour and size) and in the attribute table (which
 columns, in which order), instead of reconfiguring the display every time.
 
+## Reviewer quick start
+
+Only **Docker** is needed:
+
+```bash
+docker compose up --build
+```
+
+Then open **http://localhost:8080** and follow the
+[two-minute walkthrough](#using-the-app): switch *Viewing as* to Alice, **Edit**,
+**Save as…**, **Publish…**, then switch to Bob. API docs: **http://localhost:8080/docs**.
+For a development setup with Node and pnpm, see [Local setup](#local-setup).
+
+| | |
+|---|---|
+| ![The default "Standard view": trees coloured by leaf area and sized by leaf biomass, with a 7-column attribute table](docs/screenshots/1-default-view.jpg) **1. Default.** "Standard view" loads on start, from the API. | ![The editor panel: the colour field changed to Height with stops 1–132, previewed live on the map and legend](docs/screenshots/2-editor-live-preview.jpg) **2. Edit.** Colour by `Height`: the stops fit the field's range and the map previews it live. |
+| ![The "Save as new configuration" dialog with the name "Tall trees" and a description](docs/screenshots/3-save-as-dialog.jpg) **3. Save as…** A named, private configuration owned by Alice. | ![Viewing as Bob: "Tall trees by Alice" selected from the Shared group, with a "published" badge, applied to the map](docs/screenshots/4-shared-with-bob.jpg) **4. Shared.** After Alice publishes, Bob finds it under *Shared* and can open its link. |
+
 **Contents**
+[Quick start](#reviewer-quick-start) ·
 [Overview](#solution-overview) ·
 [Architecture](#architecture) ·
 [Local setup](#local-setup) ·
