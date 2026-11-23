@@ -1,5 +1,11 @@
-import type { ListScope } from "@configurable-map/config-schema";
-import { keepPreviousData, QueryClient, useQuery } from "@tanstack/react-query";
+import type { CreateConfigurationRequest, ListScope } from "@configurable-map/config-schema";
+import {
+  keepPreviousData,
+  QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api, ApiError } from "./client.ts";
 
 /**
@@ -55,3 +61,19 @@ export const useConfiguration = (id: string | null, userId: string | null) =>
     enabled: id !== null,
     placeholderData: keepPreviousData,
   });
+
+/**
+ * Saves a new configuration (#13). On success, it seeds the detail cache, so selecting the
+ * new config needs no extra request, and invalidates every list, so pickers show it.
+ */
+export const useCreateConfiguration = (datasetId: string, userId: string | null) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateConfigurationRequest) =>
+      api.createConfiguration(datasetId, input, { userId }),
+    onSuccess: async (created) => {
+      queryClient.setQueryData(queryKeys.detail(created.id, userId), created);
+      await queryClient.invalidateQueries({ queryKey: [...queryKeys.all, "list"] });
+    },
+  });
+};

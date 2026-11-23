@@ -161,8 +161,10 @@ Tooling notes:
   Standard (system), My configurations (own, private or published) and Shared (others'
   published). `useConfiguration(id)` fetches the body, with `keepPreviousData` so the
   map doesn't flash while switching.
-- Identity in the web is read only through `identity/useCurrentUser.ts` (anonymous
-  until #14). Query keys include the user id, because visibility depends on the caller.
+- Identity in the web is read only through `identity/useCurrentUser.ts`: the user id
+  is kept in localStorage (`configurable-map:userId`), and other tabs stay in sync. #14
+  adds the visible switcher that calls `setCurrentUserId()`. Query keys include the user
+  id, because visibility depends on the caller.
 - **Editor** (`features/editor/`, #11):
   - "Edit" opens a side panel on a **draft** (`useDraft`) of the active config. The saved
     config is untouched until "Save as…" (#13).
@@ -177,6 +179,17 @@ Tooling notes:
     page) asks for confirmation.
   - Ramp maths lives in pure helpers (`ramps.ts`). `RampEditor` takes functional
     updates, so a slow range lookup can't overwrite newer edits.
+  - **Save as…** (`SaveDialog`, #13) creates a **new private** configuration. There's
+    no overwrite, because configurations are immutable.
+    - It uses `useCreateConfiguration()`, which seeds the detail cache and invalidates
+      every list.
+    - On success the new config becomes active (`?config=`), and the draft resets to it.
+    - API errors are mapped by `saveErrors.ts`: `body.name` and 409 → under Name,
+      `body.description` → under Description, `body.body.*`, 401 and network errors →
+      general.
+    - It's a native `<dialog>` with `showModal()`: modal, focus-trapped, and closes on
+      Escape. In scripted browser tests, open it with a real click: Chrome ignores Escape
+      on a dialog opened without user activation.
   - **Table section** (`TableEditor`, #12) edits `tableConfig.columns` directly: the
     ordered list of visible fields.
     - Visible columns come first, in order, with ↑/↓ buttons. Hidden fields follow in

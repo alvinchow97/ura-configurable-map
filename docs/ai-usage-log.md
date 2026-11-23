@@ -602,3 +602,51 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     - Reset restored the 7 saved columns, with no console errors
 - **README candidate:** [ ] accepted example  [x] rejected/changed example (no
   drag-and-drop, on purpose)
+
+### AI-017 — "Save as…" dialog
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #13
+- **Task:** Save the edited draft as a named configuration, show server 409/422 errors
+  next to the fields, then make the new config active and refresh the lists.
+- **Output kept:**
+  - `features/editor/{SaveDialog.tsx,saveErrors.ts}`, `useCreateConfiguration` in
+    `api/queries.ts`, and localStorage identity in `identity/useCurrentUser.ts`
+  - the "Save as…" button in `EditorPanel` and the `App.tsx` save flow
+  - 16 new tests, and the `CLAUDE.md` notes
+- **Accepted:**
+  - **Save as only** (a new private config), with no overwrite, because configurations
+    are immutable (D6)
+  - A pure mapping from problem+json paths to form fields: 409 and `body.name` under
+    Name, configuration paths and 401 as general errors
+  - After saving: seed the detail cache, invalidate every list, select the new id, and
+    reset the draft
+  - A native `<dialog>` + `showModal()`, which is modal, traps focus and handles Escape
+- **Changed / rejected:**
+  - **Scope moved earlier:** saving needs an identity, so `useCurrentUserId()` now reads
+    a localStorage id (#14's issue already specified localStorage). #14 keeps the
+    switcher UI and `/api/users`. Until then, the dialog explains that a user is needed
+    instead of failing with a 401.
+  - **Found in the browser:** the suggested name wasn't selected when the dialog opened,
+    so typing appended to "Standard view (copy)" instead of replacing it. Now the name
+    is focused and selected (with a test).
+  - Escape didn't close the dialog during testing, because the test had opened it with
+    a scripted `.click()`. Chrome ignores Escape on a dialog opened without user
+    activation. With a real click it works, so it was a test artefact, not a code bug.
+    It's documented in CLAUDE.md for future scripted tests.
+  - `tsc` caught a too-narrow mock type in a test helper.
+- **Verification:**
+  - 91 web tests pass (16 new): the error mapping (409, 400 fields, 422, 401, network),
+    the dialog (prefill, select-all, trimming, the required name, a 409 then a retry,
+    disabled while saving, blocked when anonymous, cancel), and localStorage identity,
+    including other tabs.
+  - In the browser at 1440×900:
+    - anonymous: a modal dialog with "Choose a user" and Save disabled
+    - as Alice: changed the colour to Height, then **Save as** → URL `?config=<new id>`,
+      the picker shows it under **My configurations**, the editor has no changes, the map
+      stays on Height, and the description shows
+    - saving again with the same name → the API's 409 message under Name, with
+      `aria-invalid`
+  - The test row was deleted from the dev DB, and the localStorage user cleared.
+- **README candidate:** [x] accepted example (Save as over immutable configs)
+  [x] rejected/changed example (the select-all UX fix found by testing)
