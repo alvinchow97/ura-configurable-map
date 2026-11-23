@@ -5,15 +5,28 @@ A running record of AI assistance on this project. It is the source for the READ
 suggestion, one rejected or changed suggestion, and how the work was verified.
 How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandatory).
 
-## Summary (keep current; copy into README at the end)
+## Summary
+
+Written up as the README's [AI usage disclosure](../README.md#ai-usage-disclosure) (#18).
 
 | Tool | Used for |
 |---|---|
-| Claude Code (Claude Opus 5.5, desktop app) | Reading the brief and the starter code, architecture design, GitHub workflow scaffolding, agent instruction files |
+| Claude Code (Claude Opus 5.5, desktop app), the only AI tool | Brief and starter analysis; architecture and decision-log drafts; implementing every issue as a PR (reviewed and merged by me); unit, integration and component tests and mutation checks; browser verification as Alice, Bob and anonymous; GitHub workflow, CI and Dependabot setup; README, architecture doc and diagrams |
 
-- **Accepted example:** AI-001: shared Zod schema package in a TypeScript monorepo as the single contract between web and API
-- **Rejected or changed example:** AI-001: SQLite was recommended for storage, but I chose PostgreSQL via Docker instead
-- **Verification approach:** _fill in as implementation lands (CI, integration tests, manual checks)_
+- **Accepted example (used in the README):** the shared Zod contract, one definition for
+  API validation, OpenAPI, web types and editor errors (AI-001, AI-006, AI-013, AI-015).
+  Other strong candidates: the guarded UPDATE for race-free publish (AI-019), and "Save as"
+  over immutable configs (AI-017).
+- **Rejected or changed example (used in the README):** SQLite → PostgreSQL, so the rules
+  became DB constraints (AI-001). Also my choice to review and merge every PR myself rather
+  than let the AI merge (AI-002).
+- **Verification approach:**
+  - CI on every PR: typecheck, lint, format, migration drift, 228 tests against real
+    PostgreSQL, build
+  - mutation checks on rule-heavy changes
+  - browser checks per UI PR, then my review before merging
+  - mistakes caught this way: AI-010 (deleted migration), AI-012 (wrong test), AI-021
+    (invalid SVG), AI-013/015/017 (UI issues found only in a browser)
 
 ---
 
@@ -820,3 +833,21 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
   - Not yet verified: a fresh-clone setup following the README word for word. That's #19.
 - **README candidate:** [ ] accepted example  [x] rejected/changed example (invalid
   SVG found by rendering, not by reading)
+
+### AI-022 — README AI usage disclosure
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #18
+- **Task:** Write the README's AI usage disclosure from this log: tools, what for, one
+  accepted suggestion, one rejected or changed one, and how the work was verified.
+- **Output kept:** the README's "AI usage disclosure" section, and this log's summary block.
+- **Accepted:** The AI drafted the section from the log's flagged candidates and chose the
+  examples: the **shared Zod contract** (accepted), and **SQLite → PostgreSQL**
+  (rejected), plus the review-every-PR decision. I had left that choice to the AI.
+- **Changed / rejected:** Nothing yet. It's in my PR review.
+- **Verification:** each factual claim was checked against the repo and this log:
+  - 20 merged PRs; 228 tests
+  - the entry ids cited for each mistake (AI-010, 012, 013, 015, 017, 021)
+  - the AI offering to merge its own PRs (AI-002), and the 28 KB cost (D12)
+  - links and anchors resolve
+- **README candidate:** n/a
