@@ -78,8 +78,14 @@ docker-compose.yml         PostgreSQL 16 (dev + test databases)
 
 ## Local setup
 
-**Prerequisites:** Node **≥ 22.18** (`.nvmrc` pins 26), **pnpm 12** (`npm i -g pnpm@12`;
-Node 25+ no longer bundles corepack), and **Docker** (for PostgreSQL).
+**Prerequisites:**
+- Node **≥ 22.18** (`.nvmrc` pins 26)
+- **pnpm 12** (`npm i -g pnpm@12`; Node 25+ no longer bundles corepack)
+- **Docker, running**, with the `docker` command and **Compose v2** (`docker compose`) on
+  your `PATH`. With Docker Desktop on macOS, if `docker` isn't found, enable the CLI tools
+  under *Settings → Advanced*.
+- Free ports **5173** (web), **3000** (API) and **5432** (PostgreSQL). To change them, see
+  `.env.example`.
 
 ```bash
 pnpm install          # installs all workspaces
@@ -90,10 +96,11 @@ pnpm dev              # web on http://localhost:5173 and API on http://localhost
 
 Then open **http://localhost:5173**. API docs: **http://localhost:3000/docs**.
 
-- **No `.env` is needed.** Every setting has a default matching `docker-compose.yml`. To
+- **No `.env` is needed.** Every setting has a default matching `docker-compose.yml`, so
+  the API's startup notice `../../.env not found. Continuing without it.` is expected. To
   change ports or credentials, copy `.env.example` to `.env`.
-- On the **first** `pnpm dev`, Vite pre-bundles the ArcGIS SDK, so the map can stay
-  blank for about 20 seconds.
+- On the **first** `pnpm dev` after installing, Vite pre-bundles the ArcGIS SDK, so the
+  map and table can stay blank for **20–40 seconds**. Later loads are fast.
 - In development, Vite proxies `/api` to the API, so there's no CORS to configure.
 
 | Command | What it does |
@@ -122,7 +129,8 @@ A two-minute walkthrough of every requirement:
 4. **Save:** click **Save as…**, give it a name, and save. It becomes the active
    configuration, appears under **My configurations**, and the URL gains `?config=<id>`.
    Reload to reopen it.
-5. **Share:** click **Publish…** and confirm, then **Copy link**.
+5. **Share:** click **Publish…** and confirm, then **Copy link**. If the browser blocks
+   clipboard access, the link appears in a small box to copy by hand.
 6. **As someone else:** switch **Viewing as** to **Bob**. Alice's configuration is under
    **Shared, "by Alice"**. Opening the copied link as Bob loads it. A link to someone
    else's *private* configuration shows a notice and the standard view instead.
@@ -249,7 +257,7 @@ The full reasoning, with the alternatives considered, is in the
 - **Name uniqueness is case-sensitive** ("Trees" and "trees" can coexist).
 - **The publish confirmation** uses the browser's native `confirm()` dialog, which is
   functional but plain.
-- **The first dev-server load is slow** (about 20 s) while Vite pre-bundles the ArcGIS SDK.
+- **The first dev-server load is slow** (20–40 s) while Vite pre-bundles the ArcGIS SDK.
 - **No browser end-to-end test suite.** UI flows were verified manually in a browser for
   every PR (recorded in the PRs and the AI log). Logic is covered by unit and component
   tests.
