@@ -1,7 +1,8 @@
 # Architecture — Configurable Map: Saved Display Configurations
 
-Status: **Proposed** (design before implementation). Decisions are recorded in the
-[Decision log](#8-decision-log); changes to them should go through a GitHub issue.
+Status: **Implemented** (written as the design in #1, updated to match the build in #17).
+Decisions are recorded in the [Decision log](#8-decision-log). Each was made or revised
+in the GitHub issue or PR named next to it. Exported diagrams: [`diagrams/`](diagrams/).
 
 ---
 
@@ -27,39 +28,42 @@ production hardening.
 ## 2. System context
 
 ```mermaid
-flowchart LR
+flowchart TB
     user([User<br/>browser])
 
-    subgraph client["Web app — apps/web (React 19 + Vite)"]
-        ui["Config UI<br/>picker · editor · save · publish · share"]
+    subgraph client["Web app (apps/web)"]
+        ui["Config UI (React 19 + Vite 8)<br/>picker · editor (live preview) · Save as · Publish · Copy link"]
+        who["Viewing as (stub identity)<br/>localStorage"]
         q["Server-state cache<br/>TanStack Query"]
-        apiClient["Typed API client"]
+        apiClient["Typed API client<br/>ApiError ← problem+json"]
         apply["configure()<br/>config → renderer + table template"]
         map["ArcGIS map + feature table<br/>@arcgis/map-components"]
     end
 
-    subgraph shared["packages/config-schema"]
-        schema["Zod schema<br/>Configuration v1 + validators"]
+    subgraph shared["Shared contract"]
+        schema["packages/config-schema (Zod)<br/>Configuration v1 · validators · HTTP DTOs · Problem"]
     end
 
-    subgraph server["Config API — apps/api (Fastify + TS)"]
-        routes["Routes + OpenAPI<br/>/api/* · /docs"]
-        identity["Identity stub<br/>X-User-Id header"]
-        svc["Configuration service<br/>visibility & ownership rules"]
-        repo["Repository<br/>Drizzle ORM"]
+    subgraph server["Config API (apps/api)"]
+        routes["Fastify 5 routes + OpenAPI 3.1<br/>/api/* · /docs · /health"]
+        identity["Identity hook<br/>X-User-Id → request.user"]
+        svc["Configuration service<br/>visibility · ownership · validation"]
+        repo["Repositories<br/>Drizzle ORM"]
     end
 
-    db[("PostgreSQL 16<br/>Docker")]
+    db[("PostgreSQL 16<br/>constraints enforce the rules")]
     esri[["ArcGIS Online<br/>Landscape_Trees FeatureServer"]]
 
     user --> ui
+    who --> apiClient
     ui --> q --> apiClient
-    apiClient -- "HTTPS JSON + X-User-Id" --> routes
+    apiClient -- "JSON + X-User-Id<br/>(Vite proxies /api in dev)" --> routes
     routes --> identity --> svc --> repo --> db
     ui --> apply --> map
-    map -- "features & field metadata" --> esri
-    schema -. "imported by" .-> apiClient
-    schema -. "imported by" .-> routes
+    map -- "features and field metadata" --> esri
+    schema -. "validate + types" .-> ui
+    schema -. "types" .-> apiClient
+    schema -. "validate + OpenAPI" .-> routes
 ```
 
 **Key point:** the backend owns *configurations*; it never proxies the map data. The map
@@ -73,25 +77,29 @@ API small and the map fast.
 ```
 configurable-map/
 ├─ apps/
-│  ├─ web/                 # the starter React app, moved here
+│  ├─ web/                       # the starter React app, moved here
 │  │  └─ src/
-│  │     ├─ api/           # typed client + TanStack Query hooks
-│  │     ├─ features/config/  # picker, editors, save/publish dialogs
-│  │     ├─ map/           # layer setup + configure() (from starter)
-│  │     └─ identity/      # current-user switcher (stub)
+│  │     ├─ api/                 # typed client + TanStack Query hooks
+│  │     ├─ features/configurations/  # picker, publish, share, ?config= URL sync
+│  │     ├─ features/editor/     # draft, symbology + table editors, Save as dialog
+│  │     ├─ map/                 # configure() (from the starter), field helpers
+│  │     ├─ identity/            # "Viewing as" switcher (stub)
+│  │     └─ components/          # header/status bar
 │  └─ api/
 │     ├─ src/
-│     │  ├─ routes/        # HTTP layer: request/response schemas only
-│     │  ├─ services/      # business rules (visibility, ownership, default)
-│     │  ├─ repositories/  # DB access (Drizzle)
-│     │  ├─ db/            # schema, migrations, seed
-│     │  └─ plugins/       # identity, error handler, swagger
-│     └─ test/
+│     │  ├─ routes/              # HTTP layer: Zod schemas + OpenAPI metadata only
+│     │  ├─ services/            # business rules (visibility, ownership, validation)
+│     │  ├─ repositories/        # DB access (Drizzle), no rules
+│     │  ├─ db/                  # schema, migrate, seed (+ field snapshot JSON)
+│     │  ├─ plugins/             # identity, error handler, OpenAPI, database
+│     │  └─ scripts/db.ts        # migrate / seed / setup CLI
+│     ├─ drizzle/                # generated SQL migrations (committed, CI-checked)
+│     └─ test/                   # integration tests against real Postgres
 ├─ packages/
-│  └─ config-schema/       # Zod Configuration schema, TS types, validators
-├─ docs/                   # architecture, backlog, ai-usage-log
-├─ docker-compose.yml      # postgres (+ optional api/web)
-└─ .github/                # issue/PR templates, CI workflow
+│  └─ config-schema/             # Zod contract: Configuration, validators, DTOs
+├─ docs/                         # architecture, diagrams, backlog, ai-usage-log
+├─ docker-compose.yml            # PostgreSQL 16 (dev + test databases)
+└─ .github/                      # CI, Dependabot, issue/PR templates
 ```
 
 Why a shared schema package: the `Configuration` type is the **contract** between
@@ -137,7 +145,11 @@ erDiagram
 Constraints:
 
 - `UNIQUE (dataset_id) WHERE is_default` gives exactly one default per dataset.
-- `UNIQUE (owner_id, dataset_id, name)` means a user can't have two configs with the same name.
+- `UNIQUE NULLS NOT DISTINCT (owner_id, dataset_id, name)` means a user can't have two
+  configs with the same name, and nor can the system (all owner-less).
+- `CHECK ((visibility = 'published') = (published_at IS NOT NULL))` keeps the publish
+  timestamp honest. Others: trimmed name 1–100 chars, description ≤ 500, body is an
+  object, slug dataset ids, `ON DELETE RESTRICT` foreign keys.
 - `CHECK (visibility = 'system') = (owner_id IS NULL)` means system configs have no owner and user configs always do.
 - `CHECK (NOT is_default OR visibility = 'system')` means only system configs can be the default.
 
@@ -222,12 +234,20 @@ Example: `GET /api/configurations/7b1e…`
 }
 ```
 
-Error example (`422`):
+Error example (`422`). Paths are request-relative: the request body's `body` field,
+then the path inside the configuration.
 
 ```json
 { "type": "about:blank", "title": "Invalid configuration", "status": 422,
-  "errors": [{ "path": "body.symbolConfig.size.field", "message": "Field 'Cmn_Name' is not numeric" }] }
+  "detail": "The configuration doesn't match the dataset's fields.",
+  "instance": "/api/datasets/landscape-trees/configurations",
+  "errors": [{ "path": "body.body.symbolConfig.size.field", "message": "Field 'Cmn_Name' is not numeric" }] }
 ```
+
+**400 vs 422:** a request that doesn't match the endpoint's shape (including extra keys
+such as `visibility`, a bad colour, or unsorted stops) is a **400** from the route's Zod
+schema. A well-formed configuration that doesn't fit *this dataset* (an unknown field, or
+a non-numeric ramp field) is a **422** from the service.
 
 ---
 
@@ -249,8 +269,15 @@ sequenceDiagram
     end
     A->>D: SELECT … visibility check
     D-->>A: row
-    A-->>B: 200 Configuration
-    B->>B: configure(layer, table, body)
+    alt readable
+        A-->>B: 200 Configuration
+        B->>B: configure(layer, table, body)
+    else missing / someone else's private / malformed id
+        A-->>B: 404 / 400 problem+json
+        B->>A: GET …/configurations/default
+        A-->>B: 200 default
+        B->>B: configure(default) + "link isn't available" notice
+    end
 ```
 
 ### 6.2 Create → publish → share
@@ -261,7 +288,7 @@ sequenceDiagram
     actor Bob
     participant W as Web
     participant A as API
-    Alice->>W: edit symbology & columns, "Save as…" name
+    Alice->>W: edit symbology and columns, "Save as…" name
     W->>A: POST /api/datasets/landscape-trees/configurations (X-User-Id: alice)
     A-->>W: 201 {id, visibility: private}
     Alice->>W: "Publish"
@@ -278,21 +305,32 @@ sequenceDiagram
 
 ## 7. Frontend design
 
-- **Server state:** TanStack Query handles caching, loading and error states, and
-  invalidates the list after save or publish. The *active configuration* is local UI state.
-- **The URL is the share mechanism:** the selected config id goes in `?config=`, so
-  links can be shared and bookmarked and the back button works.
-- **Applying a config:** `configure()` (from the starter) runs in a `useEffect` keyed
-  on `[layer, table, activeConfig]`, not in the ref callback, which re-runs on every render.
-- **Editor:**
-  - field pickers come from `layer.fields`, numeric only for size and colour
-  - stops are edited in a small table
-  - columns are a checklist with up/down reordering
-  - changes preview live on the map before saving
-- **Picker:** grouped into *Standard* (system), *My configurations* and *Shared*
-  (published by others).
-- **Identity stub:** a user switcher in the header. Its value is sent as `X-User-Id`
-  and kept in `localStorage`.
+- **Server state:** TanStack Query handles caching, loading and error states, and retries
+  only non-4xx failures. Query keys include the user (visibility depends on the caller),
+  and lists are invalidated after save or publish. The *active configuration* and the
+  editor *draft* are local UI state.
+- **The URL is the share mechanism:** the selected config id goes in `?config=` (pushState),
+  so links can be shared and bookmarked, reload keeps them, and Back/Forward work. The
+  default is the plain URL. **Copy link** copies it, and it's disabled for private configs.
+  A link the user can't open falls back to the default with a notice.
+- **Applying a config:** `configure()` (from the starter, unchanged) runs in a `useEffect`
+  keyed on the debounced, **validated** preview body, the layer and the table (held in
+  state), not in the ref callback, which re-ran on every render.
+- **Editor** (a draft of the active config, with Reset and a confirm before discarding):
+  - colour and size ramps: on/off, numeric fields only (from `layer.fields`, mapped to REST
+    types so the browser and the API agree), stops fitted to the field's real min and max
+  - columns: one ordered checklist, ↑/↓ reordering with keyboard focus kept, filter,
+    Show all
+  - live preview: debounced by 150 ms and applied only while valid. Inline errors come
+    from the same `validateConfiguration()` as the API.
+  - **Save as…** always creates a new private config (configs are immutable). API errors
+    (409/400/422) are mapped onto the dialog's fields.
+- **Picker:** a native `<select>` grouped into *Standard*, *My configurations* and *Shared*
+  (published by others), from one `scope=all` request.
+- **Publish:** shown only to the owner of the active private config, with a confirm (it's
+  one-way). A "published" badge otherwise.
+- **Identity stub:** "Viewing as" Anonymous / Alice / Bob, badged *demo, not secure*.
+  Stored in `localStorage` and sent as `X-User-Id`. Stale ids are cleared.
 
 ---
 
@@ -317,20 +355,29 @@ sequenceDiagram
 
 ## 9. Quality, testing, delivery
 
-- **Tests:**
-  - Vitest unit tests for the schema validators and the service rules
-  - API integration tests using Fastify `inject` against a real Postgres (Compose / CI service container)
-  - light component tests for the editors
-- **CI (GitHub Actions):** install, then typecheck, lint, test, build, on every PR.
+- **Tests (Vitest):**
+  - `config-schema`: unit tests for the contract and validators
+  - `api`: integration tests through Fastify `inject` against a **real Postgres**
+    (Compose locally, a service container in CI). One test per DB constraint, plus the
+    visibility rules, every status code, and OpenAPI.
+  - `web`: unit tests plus React Testing Library component tests. ArcGIS is kept out of
+    them by putting logic in pure helpers.
+  - **Mutation checks:** the key rules were deliberately broken during development to
+    confirm a test fails (recorded in `docs/ai-usage-log.md`).
+- **CI (GitHub Actions):** install (frozen lockfile), typecheck, lint, format, **migration
+  drift check**, test, build, on every PR and on `main`. Actions are pinned by SHA.
+  Dependabot groups updates (policy from #34, in `.github/dependabot.yml`).
 - **Workflow:**
   - every change starts as a GitHub Issue on the Project board
   - branches are named `<type>/<issue#>-slug`
   - PRs say `Closes #n`, and the PR template includes an AI-usage checklist
   - see [backlog.md](backlog.md)
 
-## 10. Known limitations (initial)
+## 10. Known limitations
 
-- Identity is spoofable (header stub).
-- No update, delete or unpublish, and no pagination on lists (the dataset and user counts are tiny).
+See the README's *Known limitations* and *Further improvements* sections for the full,
+current list. In short:
+- Identity is spoofable (the header stub).
+- There's no update, delete or unpublish, and no pagination on lists.
 - The field snapshot can drift from the live service.
-- There's a single dataset, though the model and routes are already dataset-scoped for more.
+- There's a single dataset, though the model and routes are already dataset-scoped.
