@@ -1,13 +1,21 @@
-# Local infrastructure for development.
-#   pnpm db:up      start Postgres and wait until it is healthy
-#   pnpm db:down    stop it (data is kept in the named volume)
-#   pnpm db:reset   stop it and delete the data volume
+# Two ways to use this file:
+#
+# 1. Run the whole app with only Docker (#55):
+#      docker compose up --build        → http://localhost:8080 (API docs: /docs)
+#    It starts PostgreSQL, a one-shot `migrate` job (migrations + idempotent seed), the API,
+#    and the built web app behind nginx, which proxies /api and /docs (one origin, no CORS).
+#
+# 2. Database only, for development with `pnpm dev`:
+#      pnpm db:up      start Postgres and wait until it is healthy (postgres service only)
+#      pnpm db:down    stop everything (data is kept in the named volume)
+#      pnpm db:reset   stop and delete the data volume
 #
 # Every value has a default, so this works without a .env file. Copy .env.example to
-# .env to override them. The API and web apps run on the host via `pnpm dev`. They can
-# be added here as services later, for a one-command demo.
+# .env to override them.
 
 name: configurable-map
+
+x-database-url: &database-url postgres://${POSTGRES_USER:-configmap}:${POSTGRES_PASSWORD:-configmap}@postgres:5432/${POSTGRES_DB:-configmap}
 
 services:
   postgres:
@@ -30,6 +38,44 @@ services:
       timeout: 3s
       retries: 15
       start_period: 5s
+
+  # Applies migrations and the (idempotent) seed, then exits. Migrations stay an explicit
+  # step rather than something the API does on startup (see apps/api/src/db/migrate.ts).
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["node", "src/scripts/db.ts", "setup"]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: *database-url
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    # No published port: the API is reached through the web container's nginx (:8080).
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:

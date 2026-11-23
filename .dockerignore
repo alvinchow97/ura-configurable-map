@@ -1,0 +1,13 @@
+# Keep build contexts small and reproducible: dependencies are installed inside the image.
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+.git
+.github
+.env
+.env.*
+!.env.example
+docs
+**/test
+**/*.test.ts
+**/*.test.tsx

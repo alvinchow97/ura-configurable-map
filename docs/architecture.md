@@ -98,7 +98,7 @@ configurable-map/
 ├─ packages/
 │  └─ config-schema/             # Zod contract: Configuration, validators, DTOs
 ├─ docs/                         # architecture, diagrams, backlog, ai-usage-log
-├─ docker-compose.yml            # PostgreSQL 16 (dev + test databases)
+├─ docker-compose.yml            # full stack (Postgres, migrate job, API, web/nginx) or Postgres only
 └─ .github/                      # CI, Dependabot, issue/PR templates
 ```
 

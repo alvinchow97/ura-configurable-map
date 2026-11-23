@@ -72,7 +72,19 @@ pnpm db:seed          # demo users, dataset field snapshot, default config (idem
 pnpm db:generate      # after editing apps/api/src/db/schema.ts: writes a new SQL migration
 ```
 
-Database: `docker-compose.yml` defines Postgres only, bound to `127.0.0.1:${POSTGRES_PORT:-5432}`.
+**Full stack in Docker** (#55): `docker compose up --build` → http://localhost:8080.
+- It runs `postgres`, then `migrate` (a one-shot `node src/scripts/db.ts setup`), then
+  `api` (no published port), then `web` (nginx serving the Vite build).
+- nginx (`apps/web/nginx.conf`) proxies `/api`, `/docs` and `/health` to `api:3000`, so
+  it's one origin with no CORS.
+- The images are `apps/api/Dockerfile` (it runs the TS source, with no build) and
+  `apps/web/Dockerfile`. Both use the repo root as their build context.
+- CI's `docker` job builds the images and smoke-tests through nginx. **If you add a
+  workspace package, copy its `package.json` in both Dockerfiles**, or the frozen
+  install fails.
+- `pnpm db:up` still starts only `postgres`.
+
+Database: `docker-compose.yml`'s `postgres` service is bound to `127.0.0.1:${POSTGRES_PORT:-5432}`.
 Every variable has a default, so `.env` is optional (see `.env.example` for `DATABASE_URL`,
 `TEST_DATABASE_URL` and `API_PORT`). Two databases exist: `configmap` (dev) and
 `configmap_test` (integration tests), the second created by `docker/postgres/init/` on
