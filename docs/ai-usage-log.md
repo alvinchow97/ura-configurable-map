@@ -478,3 +478,43 @@ How and when to log is defined in [`AGENTS.md`](../AGENTS.md#ai-usage-log-mandat
     After restarting the API, **Retry** applied the config without a reload.
 - **README candidate:** [ ] accepted example  [x] rejected/changed example (UX fix after
   browser testing)
+
+### AI-014 — Configuration picker (Standard / Mine / Shared)
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #10
+- **Task:** A grouped picker that applies the chosen configuration, with the selection
+  reflected in `?config=`.
+- **Output kept:**
+  - `apps/web/src/features/configurations/{group,url,ConfigurationPicker}` and their tests
+  - `identity/useCurrentUser.ts` (a stub until #14)
+  - new query hooks (`useConfigurationList`, `useConfiguration`), and the reworked
+    `App.tsx` and `StatusBar`
+  - 19 new web tests, React Testing Library + jsdom, and the `CLAUDE.md` notes
+- **Accepted:**
+  - One `scope=all` request grouped in the browser by a pure `groupConfigurations()`,
+    instead of three requests
+  - A native `<select>` with `<optgroup>` (accessible by default)
+  - URL sync **both ways** (pushState, popstate, reload), with the default represented
+    by no param
+  - `keepPreviousData`, so switching doesn't flash the map unstyled
+  - The user id included in query keys, since visibility depends on the caller
+- **Changed / rejected:**
+  - **Scope boundary with #16:** the issue said the id is "reflected in ?config=". The AI
+    also made reload and Back/Forward read it, because a reflected param that's ignored
+    on reload would be broken. #16 keeps the copy-link button and the friendly
+    not-found message for private links.
+  - "My configurations" stays empty until #14 adds a user switcher. Identity is read
+    only through one hook, so #14 is a one-file change on the web side.
+- **Verification:**
+  - 29 web tests pass (19 new): grouping rules, URL read/write, and the picker's groups,
+    owner labels, change events, loading, error and off-list values.
+  - Browser, with 3 temporary rows in the dev DB (two published, one private):
+    - as anonymous: Standard + Shared, and the private row hidden
+    - choosing "Tall trees by Bob": map coloured by Height, legend updated, table showing
+      its 2 columns in order, and `?config=` set
+    - reload kept it, and Back/Forward switched the map and picker together
+    - choosing the default restored 7 columns and cleared the param
+    - no console errors
+  - The temporary rows were deleted afterwards.
+- **README candidate:** [ ] accepted example  [ ] rejected/changed example

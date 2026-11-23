@@ -80,3 +80,29 @@ body {
   color: #1e6b34;
   font-size: 12px;
 }
+
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.picker label {
+  color: #6b7785;
+}
+
+.picker select {
+  font: inherit;
+  max-width: 320px;
+  padding: 4px 8px;
+  border: 1px solid #c3cbd3;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.picker__hint {
+  color: #b42318;
+  font-size: 12px;
+  white-space: nowrap;
+}

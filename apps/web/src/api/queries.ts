@@ -1,5 +1,5 @@
 import type { ListScope } from "@configurable-map/config-schema";
-import { QueryClient, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, QueryClient, useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "./client.ts";
 
 /**
@@ -25,7 +25,8 @@ export const createQueryClient = () =>
 export const queryKeys = {
   all: ["configurations"] as const,
   default: (datasetId: string) => [...queryKeys.all, "default", datasetId] as const,
-  detail: (id: string) => [...queryKeys.all, "detail", id] as const,
+  // Includes the user: visibility depends on who asks (a private config 404s for others).
+  detail: (id: string, userId: string | null) => [...queryKeys.all, "detail", id, userId] as const,
   list: (datasetId: string, scope: ListScope, userId: string | null) =>
     [...queryKeys.all, "list", datasetId, scope, userId] as const,
 };
@@ -34,4 +35,23 @@ export const useDefaultConfiguration = (datasetId: string) =>
   useQuery({
     queryKey: queryKeys.default(datasetId),
     queryFn: ({ signal }) => api.getDefaultConfiguration(datasetId, { signal }),
+  });
+
+/** Everything the caller can see (system + published + own), for the picker. */
+export const useConfigurationList = (datasetId: string, userId: string | null) =>
+  useQuery({
+    queryKey: queryKeys.list(datasetId, "all", userId),
+    queryFn: ({ signal }) => api.listConfigurations(datasetId, "all", { userId, signal }),
+  });
+
+/**
+ * One configuration, with its body. Disabled while `id` is null. While switching from one
+ * id to another, it keeps the previous data, so the map doesn't flash back to unstyled.
+ */
+export const useConfiguration = (id: string | null, userId: string | null) =>
+  useQuery({
+    queryKey: queryKeys.detail(id ?? "none", userId),
+    queryFn: ({ signal }) => api.getConfiguration(id!, { userId, signal }),
+    enabled: id !== null,
+    placeholderData: keepPreviousData,
   });
