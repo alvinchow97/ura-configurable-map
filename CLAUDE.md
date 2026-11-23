@@ -177,6 +177,13 @@ Tooling notes:
     page) asks for confirmation.
   - Ramp maths lives in pure helpers (`ramps.ts`). `RampEditor` takes functional
     updates, so a slow range lookup can't overwrite newer edits.
+  - **Table section** (`TableEditor`, #12) edits `tableConfig.columns` directly: the
+    ordered list of visible fields.
+    - Visible columns come first, in order, with ↑/↓ buttons. Hidden fields follow in
+      layer order. Ticking appends to the end.
+    - There's a filter box and "Show all". The helpers live in `columns.ts`.
+    - Rows are keyed by field name, so keyboard focus stays on the ↑/↓ button that moved
+      a row. Don't key them by index.
 - The legend's `<arcgis-expand>` uses `mode="floating"`. In the default "auto" mode it
   becomes a full-screen drawer when the editor narrows the map.
 - **Where configs get applied:** in `App.tsx`, a `useEffect` keyed on
