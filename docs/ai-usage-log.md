@@ -958,3 +958,35 @@ Written up as the README's [AI usage disclosure](../README.md#ai-usage-disclosur
     the captions read correctly.
   - All links and anchors resolve.
 - **README candidate:** n/a
+
+### AI-026 — Committed OpenAPI spec with a CI drift check
+- **Date:** 2026-11-23
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** #58
+- **Task:** Commit the OpenAPI spec so the API can be read on GitHub without running it,
+  and fail CI if it drifts from the code.
+- **Output kept:**
+  - `apps/api/src/scripts/openapi.ts` and the `pnpm openapi:generate` scripts
+  - `docs/openapi.json` (OpenAPI 3.1, 7 paths, about 55 KB), ignored by Prettier
+  - a CI step, "OpenAPI spec up to date"
+  - the README API-section link and a `CLAUDE.md` note
+- **Accepted:**
+  - **Generated from the real app** (`buildApp()` + `app.swagger()`): the same route
+    schemas that validate requests and serve `/docs`, so it's not a second source of truth
+  - It needs **no database**, since the pg pool only connects on its first query
+  - The CI check follows the same pattern as the migration drift check
+- **Changed / rejected:**
+  - `tsc` caught that `app.swagger()` is typed as "Swagger 2 or OpenAPI 3", so the spec
+    is narrowed before reading `openapi`.
+  - The duplicate `…Input` component schemas (the known nit from #5) are more visible in a
+    committed file. The type provider has no option to turn them off, because input and
+    output schemas can differ. Post-processing the spec was judged out of scope, so this
+    is noted rather than fixed.
+- **Verification:**
+  - The generator is **deterministic**: two runs give byte-identical output, the second
+    with Postgres stopped.
+  - The spec has all 7 paths, the shared component schemas, the `x-user-id` header, and
+    every documented status (e.g. publish: 200/400/401/403/404).
+  - **Drift check proven:** changing one route summary made `git diff` non-empty (CI
+    would fail). Reverting made it pass again.
+- **README candidate:** n/a

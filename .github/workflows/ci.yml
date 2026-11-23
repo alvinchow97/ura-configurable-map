@@ -73,6 +73,16 @@ jobs:
             exit 1
           fi
 
+      # Fails if the routes or schemas changed without regenerating docs/openapi.json (#58).
+      - name: OpenAPI spec up to date
+        run: |
+          pnpm openapi:generate
+          if ! git diff --quiet -- docs/openapi.json; then
+            git diff --stat -- docs/openapi.json
+            echo "::error::docs/openapi.json is out of date. Run 'pnpm openapi:generate' and commit it."
+            exit 1
+          fi
+
       - name: Test
         run: pnpm test
 

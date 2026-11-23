@@ -176,8 +176,13 @@ A two-minute walkthrough of every requirement:
 
 ## API documentation
 
-**Interactive docs:** http://localhost:3000/docs (Swagger UI, OpenAPI 3.1 at `/docs/json`).
-The spec is generated from the route schemas, so it can't drift from the code.
+**Interactive docs:** http://localhost:3000/docs, or http://localhost:8080/docs with Docker
+(Swagger UI, OpenAPI 3.1 at `/docs/json`).
+
+**Without running anything:** [`docs/openapi.json`](docs/openapi.json) is the full
+OpenAPI 3.1 spec, committed. It's generated from the same route schemas that validate
+requests (`pnpm openapi:generate`), and CI fails if it's out of date, so it can't drift
+from the code. Any OpenAPI viewer can open it.
 
 | Method & path | Purpose |
 |---|---|

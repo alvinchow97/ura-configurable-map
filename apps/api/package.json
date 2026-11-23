@@ -14,7 +14,8 @@
     "db:migrate": "node --env-file-if-exists=../../.env src/scripts/db.ts migrate",
     "db:seed": "node --env-file-if-exists=../../.env src/scripts/db.ts seed",
     "db:setup": "node --env-file-if-exists=../../.env src/scripts/db.ts setup",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "openapi:generate": "node src/scripts/openapi.ts"
   },
   "dependencies": {
     "@configurable-map/config-schema": "workspace:*",
