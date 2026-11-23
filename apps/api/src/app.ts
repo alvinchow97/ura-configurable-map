@@ -14,6 +14,7 @@ import { registerOpenApi } from "./plugins/openapi.ts";
 import { createConfigurationRepository } from "./repositories/configuration-repository.ts";
 import { createUserRepository } from "./repositories/user-repository.ts";
 import { configurationRoutes } from "./routes/configurations.ts";
+import { userRoutes } from "./routes/users.ts";
 import { healthRoutes } from "./routes/health.ts";
 import { createConfigurationService } from "./services/configuration-service.ts";
 
@@ -46,10 +47,12 @@ export const buildApp = async ({ config, pool, logger }: BuildAppOptions) => {
   // Composition root: repositories → services → routes, wired by hand (no DI container).
   const db = createDb(dbPool);
   const configurationService = createConfigurationService(createConfigurationRepository(db));
-  registerIdentity(app, createUserRepository(db));
+  const userRepository = createUserRepository(db);
+  registerIdentity(app, userRepository);
 
   await app.register(healthRoutes);
   await app.register(configurationRoutes, { prefix: "/api", service: configurationService });
+  await app.register(userRoutes, { prefix: "/api", users: userRepository });
 
   return app;
 };

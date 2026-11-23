@@ -29,6 +29,14 @@ describe("api client", () => {
     expect(lastCall().headers.has("x-user-id")).toBe(false);
   });
 
+  it("lists the demo users", async () => {
+    fetchMock.mockResolvedValue(json({ items: [{ id: "u-1", displayName: "Alice" }] }));
+    await expect(api.listUsers()).resolves.toEqual({
+      items: [{ id: "u-1", displayName: "Alice" }],
+    });
+    expect(lastCall().url).toBe("/api/users");
+  });
+
   it("sends X-User-Id when a user is given, and encodes path and query parts", async () => {
     fetchMock.mockResolvedValue(json({ items: [] }));
     await api.listConfigurations("a/b", "mine", { userId: "u-1" });

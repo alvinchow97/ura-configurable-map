@@ -18,6 +18,17 @@ export const ownerSchema = z
   .object({ id: z.uuid(), displayName: z.string() })
   .meta({ id: "Owner" });
 
+/** A (stub) user, as listed for the demo switcher and returned by /api/me. */
+export const userSchema = z.object({ id: z.uuid(), displayName: z.string() }).meta({ id: "User" });
+
+export const userListResponseSchema = z
+  .object({ items: z.array(userSchema) })
+  .meta({ id: "UserList" });
+
+export const meResponseSchema = z
+  .object({ user: userSchema.nullable().describe("null when the request is anonymous") })
+  .meta({ id: "Me" });
+
 export const configurationSummarySchema = z
   .object({
     id: z.uuid(),
@@ -84,6 +95,9 @@ export const problemSchema = z
   .meta({ id: "Problem" });
 
 export type Owner = z.infer<typeof ownerSchema>;
+export type User = z.infer<typeof userSchema>;
+export type UserListResponse = z.infer<typeof userListResponseSchema>;
+export type MeResponse = z.infer<typeof meResponseSchema>;
 export type ConfigurationSummary = z.infer<typeof configurationSummarySchema>;
 export type ConfigurationResponse = z.infer<typeof configurationResponseSchema>;
 export type ConfigurationListResponse = z.infer<typeof configurationListResponseSchema>;

@@ -5,6 +5,8 @@ import { ApiError } from "../api/client.ts";
 type Props = {
   /** Controls shown next to the title, e.g. the configuration picker. */
   children?: ReactNode;
+  /** Controls at the right end, e.g. the user switcher. */
+  trailing?: ReactNode;
   configuration: ConfigurationResponse | undefined;
   isLoading: boolean;
   error: Error | null;
@@ -16,7 +18,14 @@ type Props = {
  * fails, the map still works: it shows the dataset with the default symbol and all
  * columns, or keeps the configuration that was applied before.
  */
-export const StatusBar = ({ children, configuration, isLoading, error, onRetry }: Props) => (
+export const StatusBar = ({
+  children,
+  trailing,
+  configuration,
+  isLoading,
+  error,
+  onRetry,
+}: Props) => (
   <header className="status-bar">
     <h1 className="status-bar__title">Configurable Trees</h1>
     {children}
@@ -36,6 +45,7 @@ export const StatusBar = ({ children, configuration, isLoading, error, onRetry }
         </span>
       )}
     </div>
+    {trailing}
   </header>
 );
 

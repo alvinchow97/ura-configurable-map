@@ -11,6 +11,7 @@ import {
   useConfigurationList,
   useCreateConfiguration,
   useDefaultConfiguration,
+  useUsers,
 } from "./api/queries.ts";
 import { StatusBar } from "./components/StatusBar.tsx";
 import { DATASET_ID, FEATURE_LAYER_URL } from "./config.ts";
@@ -20,7 +21,9 @@ import { EditorPanel } from "./features/editor/EditorPanel.tsx";
 import { SaveDialog } from "./features/editor/SaveDialog.tsx";
 import { useDraft } from "./features/editor/useDraft.ts";
 import { useDebouncedValue } from "./hooks/useDebouncedValue.ts";
-import { useCurrentUserId } from "./identity/useCurrentUser.ts";
+import { setCurrentUserId, useCurrentUserId } from "./identity/useCurrentUser.ts";
+import { isVisibleTo } from "./identity/switching.ts";
+import { UserSwitcher } from "./identity/UserSwitcher.tsx";
 import { configure } from "./map/configure.ts";
 import { fetchFieldRange, toDatasetFields } from "./map/fields.ts";
 
@@ -29,7 +32,16 @@ export default function App() {
   // Kept in state (not a ref), so mounting the table re-runs the effect that applies the config.
   const [table, setTable] = useState<HTMLArcgisFeatureTableElement | null>(null);
 
+  // Stub identity (#14): "Viewing as" a demo user, sent as X-User-Id.
   const userId = useCurrentUserId();
+  const users = useUsers();
+  // Forget a stored id the API doesn't know (e.g. after a database reset). The API 401s an
+  // unknown X-User-Id rather than treating it as anonymous, so keeping it would break every request.
+  useEffect(() => {
+    if (userId && users.data && !users.data.items.some((user) => user.id === userId)) {
+      setCurrentUserId(null);
+    }
+  }, [userId, users.data]);
 
   // Which configuration is applied: the one in ?config= if set (picker choice, reload,
   // Back/Forward), otherwise the dataset's default (#9). Selecting the default clears the
@@ -72,6 +84,13 @@ export default function App() {
     draft.reset();
     select(id === defaultConfiguration.data?.id ? null : id);
   };
+  // Switching user while viewing the previous user's private config would show the new
+  // user a 404, so fall back to the default instead. The draft (if any) is kept.
+  const handleUserChange = (id: string | null) => {
+    if (!isVisibleTo(activeConfiguration, id)) select(null);
+    setCurrentUserId(id);
+  };
+
   const closeEditor = () => {
     if (!confirmDiscard()) return;
     draft.reset();
@@ -146,6 +165,14 @@ export default function App() {
   return (
     <div className="app">
       <StatusBar
+        trailing={
+          <UserSwitcher
+            users={users.data?.items}
+            value={userId}
+            onChange={handleUserChange}
+            isLoading={users.isPending}
+          />
+        }
         configuration={activeConfiguration}
         // Also "loading" while showing the previous config as a placeholder during a switch.
         isLoading={activeQuery.isPending || activeQuery.isPlaceholderData}
@@ -212,7 +239,9 @@ export default function App() {
           <SaveDialog
             initialName={`${activeConfiguration.name} (copy)`}
             blockedReason={
-              userId ? null : "Choose a user to save: saved configurations belong to a user."
+              userId
+                ? null
+                : "Choose a user in “Viewing as” to save: saved configurations belong to a user."
             }
             onSave={saveDraftAs}
             onCancel={() => setSaveOpen(false)}
