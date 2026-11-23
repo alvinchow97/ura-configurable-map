@@ -309,7 +309,62 @@ The full reasoning, with the alternatives considered, is in the
 
 ## AI usage disclosure
 
-> **To be completed in #18** from the running log in
-> [`docs/ai-usage-log.md`](docs/ai-usage-log.md): the tools used and what for, one accepted
-> suggestion, one rejected or substantially changed suggestion, and how the results were
-> verified.
+**Tool:** [Claude Code](https://claude.com/claude-code) (Anthropic, model Claude Opus 5.5)
+in the Claude desktop app. It was the only AI tool used. Every AI-assisted task is
+recorded as it happened in **[`docs/ai-usage-log.md`](docs/ai-usage-log.md)** (21
+entries): what was asked, what was kept, what I changed or rejected, and how it was
+checked.
+
+**What I used it for**
+- **Understanding and design:** reading the brief and the starter, proposing the
+  architecture and data model, and drafting the decision log. I made the key choices:
+  stack, database, identity approach, and the sharing model.
+- **Implementation:** each GitHub issue was implemented on its own branch and opened as a
+  PR. **I reviewed and merged every PR myself.** That's about 20 PRs.
+- **Tests and checks:** writing unit, integration and component tests, running
+  "mutation checks" (breaking a rule on purpose to prove a test catches it), and driving
+  a browser to check every UI change as Alice, Bob and anonymous.
+- **Workflow and docs:** the GitHub issues and Projects board setup, CI and Dependabot
+  config, this README, the architecture doc and the diagrams.
+
+**One suggestion I accepted: a shared Zod contract.** Claude proposed defining the
+`Configuration` (and later the API's request and response shapes) **once**, in
+`packages/config-schema`, instead of separate types in the web app and the API. I kept
+it because a single definition gives:
+- the API's request validation and its OpenAPI docs
+- the web app's types
+- the editor's inline errors, which are therefore the same errors the API would return
+
+A contract change breaks the typecheck on both sides, rather than drifting silently. The
+measured cost of running the validators in the browser, about 28 KB gzipped, was worth it
+([D10, D12](docs/architecture.md#8-decision-log)).
+
+**One suggestion I rejected and replaced: SQLite → PostgreSQL.** Claude recommended
+SQLite for zero-setup storage. I chose **PostgreSQL in Docker** instead, accepting that
+reviewers need Docker, so the business rules could be enforced by the database itself:
+- a partial unique index for "exactly one default"
+- `CHECK` constraints for ownership and publish state
+- `UNIQUE NULLS NOT DISTINCT` names
+
+That choice reshaped the data layer: duplicate names and publishing are decided by
+constraints and guarded updates instead of check-then-write code, so they're race-free.
+In the same spirit, I declined Claude's offer to merge its own PRs once CI passed, and
+kept a human review step on every change.
+
+**How I verified the result**
+- **CI on every PR:**
+  - typecheck, lint, format
+  - a migration drift check
+  - **228 tests**, with the API tested against a **real PostgreSQL**, not mocks
+  - a production build
+- **Mutation checks** on the rule-heavy changes (visibility, ownership, validation, error
+  handling), each confirming that a deliberately broken rule fails a test.
+- **Hands-on browser checks** for every UI change, written up in each PR's "How to verify"
+  section, then my own review before merging.
+- **This process caught real AI mistakes**, all recorded in the log:
+  - a `git clean` that deleted an uncommitted migration (regenerated and checked
+    constraint by constraint, AI-010)
+  - a test that wasn't testing what it claimed (AI-012)
+  - an exported diagram that was invalid XML and would have shown as a broken image
+    (AI-021)
+  - UI issues that only showed in a real browser (AI-013, AI-015, AI-017)
