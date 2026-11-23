@@ -297,6 +297,8 @@ Layering in `apps/api/src`:
   - **`ProblemError`** = throw it from services for 403/404/409/422
   - **422** = well-formed but breaks domain rules (e.g. an unknown field)
   - anything else = a logged, generic 500 that never leaks details
+- **After changing routes or their schemas, run `pnpm openapi:generate`** and commit
+  `docs/openapi.json`. CI fails if it's stale, and Prettier ignores it.
 - OpenAPI is generated from the Zod route schemas: give every route `tags`, `summary` and
   `response` schemas so `/docs` stays complete. Routes are Zod-typed
   (`FastifyPluginAsyncZod`).
