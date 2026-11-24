@@ -21,8 +21,9 @@ Written up as the README's [AI usage disclosure](../README.md#ai-usage-disclosur
   became DB constraints (AI-001). Also my choice to review and merge every PR myself rather
   than let the AI merge (AI-002).
 - **Verification approach:**
-  - CI on every PR: typecheck, lint, format, migration drift, 228 tests against real
-    PostgreSQL, build
+  - CI on every PR: typecheck, lint, format, migration and OpenAPI drift checks, 228
+    tests against real PostgreSQL, build, and a Docker smoke test of the full stack
+  - a fresh-clone run of the README before submission (AI-023)
   - mutation checks on rule-heavy changes
   - browser checks per UI PR, then my review before merging
   - mistakes caught this way: AI-010 (deleted migration), AI-012 (wrong test), AI-021
@@ -1019,4 +1020,32 @@ Written up as the README's [AI usage disclosure](../README.md#ai-usage-disclosur
   - All links and anchors resolve (README ↔ architecture D5).
   - Rendered through **GitHub's Markdown API** at GitHub's width: both tables lay out,
     the diagram loads, and both links into the section resolve.
+- **README candidate:** n/a
+
+### AI-028 — Pre-submission documentation refresh
+- **Date:** 2026-11-24
+- **Tool / model:** Claude Code (Claude Opus 5.5, desktop app)
+- **Issue / PR:** part of #19
+- **Task:** I asked for a final review of the docs against the brief. Fix what had gone
+  stale.
+- **Output kept:** README, `docs/architecture.md` and this log's summary, updated.
+- **Accepted:** The review checked every brief requirement and deliverable (all met,
+  including 12 "Extension" comments in the code) and found text made stale by later
+  PRs:
+  - **wrong counts in the AI disclosure:** "21 entries" (now 28) and "about 20 PRs"
+    (now 27)
+  - **CI described without the two newest checks:** OpenAPI drift (#58) and the Docker
+    smoke test (#55), in the README's *Testing and CI* and *How I verified*, the
+    architecture doc and this log's summary
+  - ***Further improvements* contradicted the sharing proposal (#57):** "one-line
+    migration" and "duplicate to my configurations" as future work
+  - minor: the `docs/` layout line, and the `pnpm check` table row
+- **Changed / rejected:** Nothing rejected. The counts include this PR and this entry,
+  so they're correct once merged.
+- **Verification:**
+  - Counts checked against GitHub (26 merged PRs + this one) and this log (27 entries +
+    this one).
+  - The CI claims were checked against `.github/workflows/ci.yml`.
+  - A search confirmed no stale phrases remain.
+  - All links and anchors resolve.
 - **README candidate:** n/a

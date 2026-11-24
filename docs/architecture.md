@@ -97,7 +97,7 @@ configurable-map/
 │     └─ test/                   # integration tests against real Postgres
 ├─ packages/
 │  └─ config-schema/             # Zod contract: Configuration, validators, DTOs
-├─ docs/                         # architecture, diagrams, backlog, ai-usage-log
+├─ docs/                         # architecture, diagrams, openapi.json, screenshots, backlog, ai-usage-log
 ├─ docker-compose.yml            # full stack (Postgres, migrate job, API, web/nginx) or Postgres only
 └─ .github/                      # CI, Dependabot, issue/PR templates
 ```
@@ -364,9 +364,13 @@ sequenceDiagram
     them by putting logic in pure helpers.
   - **Mutation checks:** the key rules were deliberately broken during development to
     confirm a test fails (recorded in `docs/ai-usage-log.md`).
-- **CI (GitHub Actions):** install (frozen lockfile), typecheck, lint, format, **migration
-  drift check**, test, build, on every PR and on `main`. Actions are pinned by SHA.
-  Dependabot groups updates (policy from #34, in `.github/dependabot.yml`).
+- **CI (GitHub Actions)**, on every PR and on `main`:
+  - **checks:** install (frozen lockfile), typecheck, lint, format, then the **migration
+    drift** and **OpenAPI drift** checks (#58), then test and build
+  - **Docker stack smoke test** (#55): builds the images, runs `docker compose up`, and
+    exercises the app through nginx
+  - Actions are pinned by SHA. Dependabot groups updates (policy from #34, in
+    `.github/dependabot.yml`).
 - **Workflow:**
   - every change starts as a GitHub Issue on the Project board
   - branches are named `<type>/<issue#>-slug`

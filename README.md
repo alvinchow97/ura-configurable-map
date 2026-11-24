@@ -91,7 +91,7 @@ step.
 apps/web/                  React 19 + Vite 8 + ArcGIS Maps SDK (the starter, extended)
 apps/api/                  Fastify 5 + Drizzle + PostgreSQL (migrations in apps/api/drizzle)
 packages/config-schema/    Zod contract shared by both
-docs/                      architecture, diagrams, backlog, AI usage log
+docs/                      architecture, diagrams, OpenAPI spec, screenshots, backlog, AI usage log
 docker-compose.yml         full stack (docker compose up) or just PostgreSQL (pnpm db:up)
 .github/                   CI, Dependabot, issue/PR templates
 ```
@@ -147,7 +147,7 @@ Then open **http://localhost:5173**. API docs: **http://localhost:3000/docs**.
 |---|---|
 | `pnpm dev` / `pnpm dev:web` / `pnpm dev:api` | Run both / the web only / the API only (watch mode) |
 | `pnpm test` | All tests. The API tests use the `configmap_test` database, so run `pnpm db:up` first. |
-| `pnpm check` | Typecheck + lint + format check (what CI runs, besides tests and build) |
+| `pnpm check` | Typecheck + lint + format check (CI also runs tests, build and the drift checks) |
 | `pnpm build` | Production build of the web app |
 | `pnpm db:reset` | Wipe the database volume and start fresh (then `pnpm db:setup`) |
 | `pnpm db:psql` | A psql shell into the dev database |
@@ -372,8 +372,9 @@ The full reasoning, with the alternatives considered, is in the
 
 - **Real authentication:** OIDC/JWT in the identity hook, mapping the token's `sub` to
   users. Drop `GET /api/users`.
-- **Richer sharing:** unlisted share-by-link (a new visibility value; it's text + CHECK, so
-  a one-line migration), group or team ACLs, and "duplicate to my configurations".
+- **Richer sharing** (see [the proposal](#sharing-mechanism-proposal)): unlisted
+  share-by-link (the existing rules already fit it), a one-click "duplicate to my
+  configurations" (today it's Edit → Save as…), and group or team sharing.
 - **Lifecycle:** rename, delete, and a `configuration_versions` table for editing without
   breaking published versions. Unpublish, for configs nobody has opened yet.
 - **Schema v2:** fixed symbols, unique-value colour, `{ field, visible, label }` columns,
@@ -402,11 +403,14 @@ The full reasoning, with the alternatives considered, is in the
     tests. ArcGIS isn't rendered in tests.
 - **Mutation checks:** for each rule-heavy change, the rule was deliberately broken to
   confirm a test fails, then restored. Each case is recorded in the AI log.
-- **CI (GitHub Actions) on every PR and on `main`:**
-  - install (frozen lockfile), typecheck, lint, format
-  - a **migration drift check** (fails if `schema.ts` changed without a committed
-    migration)
-  - test (with a Postgres service container), build
+- **CI (GitHub Actions) on every PR and on `main`, in two jobs:**
+  - **checks:** install (frozen lockfile), typecheck, lint, format, then two drift checks
+    (fail if `schema.ts` changed without a committed migration, or if
+    [`docs/openapi.json`](docs/openapi.json) is out of date), then test (with a
+    Postgres service container) and build
+  - **Docker stack smoke test:** builds the images, runs `docker compose up`, and tests
+    through nginx exactly as a reviewer would: the page, health, the default config,
+    OpenAPI, creating and publishing as Alice, and a share link
   - Actions are pinned by commit SHA. Dependabot groups updates.
 
 ## How this was built
@@ -425,7 +429,7 @@ The full reasoning, with the alternatives considered, is in the
 
 **Tool:** [Claude Code](https://claude.com/claude-code) (Anthropic, model Claude Opus 5.5)
 in the Claude desktop app. It was the only AI tool used. Every AI-assisted task is
-recorded as it happened in **[`docs/ai-usage-log.md`](docs/ai-usage-log.md)** (21
+recorded as it happened in **[`docs/ai-usage-log.md`](docs/ai-usage-log.md)** (28
 entries): what was asked, what was kept, what I changed or rejected, and how it was
 checked.
 
@@ -434,12 +438,13 @@ checked.
   architecture and data model, and drafting the decision log. I made the key choices:
   stack, database, identity approach, and the sharing model.
 - **Implementation:** each GitHub issue was implemented on its own branch and opened as a
-  PR. **I reviewed and merged every PR myself.** That's about 20 PRs.
+  PR. **I reviewed and merged every PR myself.** That's 27 PRs, plus Dependabot's.
 - **Tests and checks:** writing unit, integration and component tests, running
   "mutation checks" (breaking a rule on purpose to prove a test catches it), and driving
   a browser to check every UI change as Alice, Bob and anonymous.
 - **Workflow and docs:** the GitHub issues and Projects board setup, CI and Dependabot
-  config, this README, the architecture doc and the diagrams.
+  config, the Docker setup, this README, the architecture doc, the diagrams and the
+  screenshots.
 
 **One suggestion I accepted: a shared Zod contract.** Claude proposed defining the
 `Configuration` (and later the API's request and response shapes) **once**, in
@@ -468,9 +473,12 @@ kept a human review step on every change.
 **How I verified the result**
 - **CI on every PR:**
   - typecheck, lint, format
-  - a migration drift check
+  - migration and OpenAPI drift checks
   - **228 tests**, with the API tested against a **real PostgreSQL**, not mocks
   - a production build
+  - a **Docker smoke test** of the full stack, as a reviewer would run it
+- **A fresh-clone run** before submission: following the README word for word on a reset
+  database, which found and fixed four small documentation gaps.
 - **Mutation checks** on the rule-heavy changes (visibility, ownership, validation, error
   handling), each confirming that a deliberately broken rule fails a test.
 - **Hands-on browser checks** for every UI change, written up in each PR's "How to verify"
