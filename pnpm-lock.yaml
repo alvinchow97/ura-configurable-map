@@ -203,8 +203,8 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
       typescript-eslint:
-        specifier: ^8.73.0
-        version: 8.73.0(eslint@10.15.0)(typescript@6.0.3)
+        specifier: ^8.74.0
+        version: 8.74.0(eslint@10.15.0)(typescript@6.0.3)
 
   apps/api:
     dependencies:
@@ -234,8 +234,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@types/node':
-        specifier: ^26.6.6
-        version: 26.6.6
+        specifier: ^26.6.7
+        version: 26.6.7
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
@@ -250,25 +250,25 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.1
-        version: 5.1.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.1(@types/node@26.6.7)(jsdom@31.0.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   apps/web:
     dependencies:
       '@arcgis/core':
-        specifier: ^5.1.27
-        version: 5.1.27
+        specifier: ^5.2.9
+        version: 5.2.9
       '@arcgis/map-components':
-        specifier: ^5.1.27
-        version: 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
+        specifier: ^5.2.9
+        version: 5.2.9(@arcgis/core@5.2.9)(@esri/calcite-components@5.2.1(luxon@3.7.2))
       '@arcgis/map-components-react':
-        specifier: ^5.1.27
-        version: 5.1.27(@arcgis/core@5.1.27)(@types/react@19.3.0)(react@19.3.1)
+        specifier: ^5.2.9
+        version: 5.2.9(@arcgis/core@5.2.9)(@types/react@19.3.1)(luxon@3.7.2)(react@19.3.1)
       '@configurable-map/config-schema':
         specifier: workspace:*
         version: link:../../packages/config-schema
       '@tanstack/react-query':
-        specifier: ^5.108.2
-        version: 5.108.2(@types/react@19.3.0)(react@19.3.1)
+        specifier: ^5.108.4
+        version: 5.108.4(@types/react@19.3.1)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -281,16 +281,16 @@ importers:
         version: 10.4.2
       '@testing-library/react':
         specifier: ^16.3.3
-        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.1))(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/react':
-        specifier: ^19.3.0
-        version: 19.3.0
+        specifier: ^19.3.1
+        version: 19.3.1
       '@types/react-dom':
         specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.0)
+        version: 19.3.0(@types/react@19.3.1)
       '@vitejs/plugin-react':
         specifier: ^6.3.0
-        version: 6.3.0(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 6.3.0(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@1.8.0)
@@ -299,10 +299,10 @@ importers:
         version: 6.0.3
       vite:
         specifier: ^8.3.8
-        version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+        version: 8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.1
-        version: 5.1.1(@types/node@26.6.6)(jsdom@31.0.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.1(@types/node@26.6.7)(jsdom@31.0.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/config-schema:
     dependencies:
@@ -315,34 +315,30 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.1
-        version: 5.1.1(vite@8.3.8)
+        version: 5.1.1(@types/node@26.6.7)(jsdom@31.0.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
 packages:
 
-  '@amcharts/amcharts5@5.18.0':
-    resolution: {integrity: sha512-2pIka1IrHO0mnTI7A9haq8aaq8leZZhFDythxNA7qYNg/iyGWuNcuzoyzJkybJLlNSlR5crkeNqZQL5up+IF3A==}
+  '@amcharts/amcharts5@5.20.8':
+    resolution: {integrity: sha512-ZrShblnP6JV/B4806+roNrAOzl+GIWDZCetJq82MHRzPsL0TAIPpL7jhmizzN/WRpjl/YvWRs1qjvS2o0d4rng==}
 
-  '@arcgis/common-components@5.1.27':
-    resolution: {integrity: sha512-nOsim0f4ykvx73zaBLXZon5NXDAStrj2HaHC4aPXOInzBlZpJOKkZCgrOKChTFecte4aTbomAqHHlUM8mn+4Yg==}
+  '@arcgis/common-components@5.2.9':
+    resolution: {integrity: sha512-+i4hcdRTgXpxF4ybIi0YgFBIRtqJ7TuqUbxMyZ8j9GGwnxX/nhH3lIVb+7/tr01Z08jUMH5GuZBk+CYldDwcbQ==}
     peerDependencies:
-      '@arcgis/core': ^5.1.0
-      '@esri/calcite-components': ^5.1.1
+      '@arcgis/core': 5.2.9
+      '@esri/calcite-components': ^5.2.1
 
-  '@arcgis/core@5.1.27':
-    resolution: {integrity: sha512-zW6FMy3Jg88b6+2gxnEv5N8sm7iYiNkmfqPaQMNgTE6A55p6o0KSWFxBM6M/TEfATD5DiHRb5nUylzElwV+Qfg==}
+  '@arcgis/core@5.2.9':
+    resolution: {integrity: sha512-tHMNZmT2zlsHV3tvcisBXROdH3xgLwYmYrdVpD7RFoM1y1O6wx5f29Mvjf3hSVIoj7xa7ONrLvtfyZK4WQwOQw==}
 
-  '@arcgis/lumina@5.1.15':
-    resolution: {integrity: sha512-2chuQrJWzrGYBqt71/7rnYKt2yCPlqlp/AaTPoxBMsXkmz6KSS2iFjkV7hGX1a4PKECT68II52gp7EF/y2YduA==}
-    deprecated: This version is no longer supported. Upgrade to @latest
+  '@arcgis/lumina-toolkit@5.2.9':
+    resolution: {integrity: sha512-rftHeHDtFn8mytFbNj55RvjrKVPVj/tIgzjMPv/SaTBmwQ5iiCn0PItFLXlvdiIJnnfsOkIg5H1ItcdCzfbtTw==}
     peerDependencies:
-      '@lit/context': ^1.1.6
-      lit: ^3.3.0
-    peerDependenciesMeta:
-      '@lit/context':
-        optional: true
+      '@arcgis/core': 5.2.9
+      '@arcgis/lumina': 5.2.9
 
-  '@arcgis/lumina@5.1.27':
-    resolution: {integrity: sha512-MLQQ91rwGnngRYU5bcVwnTrmb5xIzVG4MyH2cAYHT0lKyBPzkKA230vXzC8to9R1ikbkp6csutz57i/sFISlhA==}
+  '@arcgis/lumina@5.2.9':
+    resolution: {integrity: sha512-2ONmbgz0IInJbCSOBR9IwoRvtTuggMdXSoFHTUAhfDwWFIsa3/Y6l+nkactwbndIgPRWqW9fH1/oaVy9Cjc09g==}
     peerDependencies:
       '@lit/context': ^1.1.6
       lit: ^3.3.0
@@ -350,24 +346,20 @@ packages:
       '@lit/context':
         optional: true
 
-  '@arcgis/map-components-react@5.1.27':
-    resolution: {integrity: sha512-ggN0RUF0UcgzLILB5imNImqcugUvkjmksPWPS5rp+B/D+iFtMaUeAwt4ju5IMUk1XrIBufbh8WVSxPUvwvmWdA==}
+  '@arcgis/map-components-react@5.2.9':
+    resolution: {integrity: sha512-T3eA/SGB64LeE83twWRQAXxxaLbgrfd6pqZ1sKMZZN4bJNCBugWzdBvdbq9FaWhSNGwKOFmpKJS8y3yJnRoG4Q==}
     peerDependencies:
-      '@arcgis/core': ^5.1.0
+      '@arcgis/core': 5.2.9
       react: '>=18.0.0 <20.0.0'
 
-  '@arcgis/map-components@5.1.27':
-    resolution: {integrity: sha512-LKC++IPtvMZDGD4CjXtFY3DNQdZZSQIyJtF3dgvA3bOQPFTXcWJHYjNMtax1LCMn58XmbF1hphnaOjKcV0g8eQ==}
+  '@arcgis/map-components@5.2.9':
+    resolution: {integrity: sha512-e/ZfFcqJdhqIAHGXta71wtjlPGJWWH6AwYgUeYV4Vu7dcjDFWei++QR0Nq2AF7B3tLwZxr6NsRZ/VSNetbhvIA==}
     peerDependencies:
-      '@arcgis/core': ^5.1.0
-      '@esri/calcite-components': ^5.1.1
+      '@arcgis/core': 5.2.9
+      '@esri/calcite-components': ^5.2.1
 
-  '@arcgis/toolkit@5.1.15':
-    resolution: {integrity: sha512-fTtSy6j+q0c38mJfDPWfUdLnyxf6X292uRX3nyRkRM2Xzf1IncVCwSReWyhRmCceufyXyb9zFnWG7H4yh7ST/w==}
-    deprecated: This version is no longer supported. Upgrade to @latest
-
-  '@arcgis/toolkit@5.1.27':
-    resolution: {integrity: sha512-jhVQqUP9koMUgd/JWuvPzOyPrWmeAtBNJVacXzvT8KldvF2ksqZMA79VLxbE2jLV+QdqP3fk7ttnKIP4QYk7vA==}
+  '@arcgis/toolkit@5.2.9':
+    resolution: {integrity: sha512-zMZGFtoZNFexk6P6l6RtAsVRaCU14vqBYDcPC+uS+yq7Ar2KFc9vYEpu75NtRO4kcdNo0cxj9ImoZUNWVyQLtA==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -949,15 +941,18 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@esri/arcgis-html-sanitizer@4.1.0':
-    resolution: {integrity: sha512-einEveDJ/k1180NOp78PB/4Hje9eBy3dyOGLLtLn6bSkizpUfCwuYBIXOA7Y3F/k/BsTQXgKqUVwQ0eiscWMdA==}
+  '@esri/arcgis-html-sanitizer@4.2.0':
+    resolution: {integrity: sha512-jaoh05C18aSWyEylZE/r+MQFIR+ZELCkLcGOqmgeaEfJI0lnRBUgEWxFKC06RoXYiP2iFqd4Lh7NhwmU7MaMEA==}
     engines: {node: '>=18.0.0'}
 
-  '@esri/calcite-components@5.1.2':
-    resolution: {integrity: sha512-KdCk68T+UzVeAMA+kHW5UZ8msedBAH10k1J9Vkhqc8DtpJ0L/j2rw0ve9pbq1sW+hAAbhnTj+0OyP3R5bp1dEg==}
+  '@esri/calcite-components@5.2.1':
+    resolution: {integrity: sha512-MuXEYnf8TgZO/WItBOiem7dzF2EWBkQYkna/9rT0U3UlTegbrICdCfbNp4LL5Zq6R77a/e4SidI/rvDz/C8rAA==}
 
-  '@esri/calcite-ui-icons@4.5.0':
-    resolution: {integrity: sha512-MuXK8o5qefXXV/vdDucQUm8zno+9Q0KjadCX82gYX1VgHMLPp0x2+pbQzG3c0MDbRqkidhTqL/zwq/eVq282qg==}
+  '@esri/calcite-design-tokens@4.2.0':
+    resolution: {integrity: sha512-TEdT1ptJ54Fogxr5MjuGQg5YVIjJWzll8hTgz14aSCiDsR02zsLBMDZONzl2UFghwP8f1zAtlRp86rHNnfAHmg==}
+
+  '@esri/calcite-ui-icons@4.6.0':
+    resolution: {integrity: sha512-wZEzmmTuXcwLSqPZZlbZnR60BeCIGWLd2Lhlmp95MU8BC9maYZ8GIHJB2M/qI5DekAcEu+1IiQ5mTsn9v/ReDA==}
     hasBin: true
 
   '@exodus/bytes@1.16.0':
@@ -1217,11 +1212,11 @@ packages:
   '@swc/helpers@0.5.23':
     resolution: {integrity: sha512-5lSsMOTXURePglDfvuAQUqkGek9Hg2kksOYay2m0+XR++b2NWYL/4sWyuvVBIs8oKnJaxkdi9whaL/sqN13afw==}
 
-  '@tanstack/query-core@5.108.2':
-    resolution: {integrity: sha512-0l+0xDKqn71hfJBKaAvFP/X7WYM0TbscEk6nK1pHaWQUWUEA+WJD0VlT8wF+HIJANMV9B/DouPWwDnX3w/l9BA==}
+  '@tanstack/query-core@5.108.4':
+    resolution: {integrity: sha512-2Ks5dlLWz4eXJrthOyG0qW3SLt3xx0RrQmAmN0rnmogiaaOYuWiAe6HAm9KE2b2v8nig+vraNz8fsfZ6fF6zFg==}
 
-  '@tanstack/react-query@5.108.2':
-    resolution: {integrity: sha512-wV6hEjVGTfh9rvu3uREYW0hgBfS9klDejGelhPY575jD5jg6qbAb1nzT7hR1Q+wemR66ZjtE5p9pAGUwqK8zbg==}
+  '@tanstack/react-query@5.108.4':
+    resolution: {integrity: sha512-GlTa94kfEKTVsbzXe58rFA3GZ0ZE7N1aFtbZAfOS3XxMv8YNn4C+8rsz40LorHLazdm5PsqCroWaYAR+ZkMXMQ==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -1374,8 +1369,8 @@ packages:
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
-  '@types/node@26.6.6':
-    resolution: {integrity: sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog==}
+  '@types/node@26.6.7':
+    resolution: {integrity: sha512-tovuRfrUILu6v46bMG+BgXxMvsqPBx2WO2as8Rpln+JTff1dbexMtAM4KFTejmL0axsnSWViCW7MecUQpLuBRA==}
 
   '@types/pg@8.23.1':
     resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
@@ -1388,8 +1383,8 @@ packages:
     peerDependencies:
       '@types/react': ^19.3.0
 
-  '@types/react@19.3.0':
-    resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
+  '@types/react@19.3.1':
+    resolution: {integrity: sha512-HNTkBIm8zmHX8LUXX2vtZ/ONzehrV1J3abl2fUIiZ5qxTYRCj/z+rDeFwOltqCLl9lRdUTKWT41OLtYuFV/Arg==}
 
   '@types/sortablejs@1.15.9':
     resolution: {integrity: sha512-7HP+rZGE2p886PKV9c9OJzLBI6BBJu1O7lJGYnPyG3fS4/duUCcngkNCjsLwIMV+WMqANe3tt4irrXHSIe68OQ==}
@@ -1400,50 +1395,50 @@ packages:
   '@types/trusted-types@2.0.7':
     resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
 
-  '@typescript-eslint/eslint-plugin@8.73.0':
-    resolution: {integrity: sha512-UkygMFer53Yzn29MCYFTHf34hGXf5KJhiDWfIm1tXtXRrym1CS6l5H9Y3yCtPWChpC0/f93H88gdj8tN0dd4kw==}
+  '@typescript-eslint/eslint-plugin@8.74.0':
+    resolution: {integrity: sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      '@typescript-eslint/parser': ^8.73.0
+      '@typescript-eslint/parser': ^8.74.0
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@typescript-eslint/parser@8.73.0':
-    resolution: {integrity: sha512-AuL45bVcmssHfZ3Di3cs9Q0l4gBm4ZFVrJOQEE7VpqW+PVgQaEwSwazz4TVIiFabXkk6U51EprYDwqw+HR8ePw==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/project-service@8.73.0':
-    resolution: {integrity: sha512-/pEf8Rc4Mjk+qJnY0uO1+Gadeal8uv50xpuic+srG2vIVatA0XxvWMUeMtFvs6OCHqftiQ7/+qH4aehG5stzIA==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/scope-manager@8.73.0':
-    resolution: {integrity: sha512-/TjD738Iq2rzj5z0ixVOi+TsvgjAzZPLPaH1yWdDBytR/HTR5gMpyYWZeCe5WTQZLwk3ho8AV7U3muoQCRtXBQ==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@typescript-eslint/tsconfig-utils@8.73.0':
-    resolution: {integrity: sha512-lmtCFOfYaJfpqZywGuXi4FpNtE+NQ+YLe3T0K9rtEDcW8ZuGWvfI++pj8r05sYMI8vWT2CYK4rWyedmD6Rp4og==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/type-utils@8.73.0':
-    resolution: {integrity: sha512-MOC9i4xy1F7KcDde7Ip8jf1SrRiALb2Km4UWxGNjUE2YlhjIEo1ayE27GHIwIQyfWuHTmEonQT14uyurlyC6aA==}
+  '@typescript-eslint/parser@8.74.0':
+    resolution: {integrity: sha512-ecr8AYdig7avVkxaHdQvxHnIJ/mOyliO4Gv/uWF8q69vBew/z3sexqBwHUZX5Vql+Ns0w4sH6gBLkICGbOvJkA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@typescript-eslint/types@8.73.0':
-    resolution: {integrity: sha512-O/1ytYzflF16QDKXx4/qOXg1IuZp+n7hr9t+S0nv7N/2Tl8rJiNCshztV1gcSUvHbPtoX3+zmNbtSAyVbzxVfw==}
+  '@typescript-eslint/project-service@8.74.0':
+    resolution: {integrity: sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/scope-manager@8.74.0':
+    resolution: {integrity: sha512-kpOdpu4CpWN5U38ox3f727DwWRBtUAVhyUJtqTBYe5gf2wYoxac7PgKP14txrxN7ICVtcjlLdzjqfRgpSnDKvQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@typescript-eslint/typescript-estree@8.73.0':
-    resolution: {integrity: sha512-InjlBkSdWceIwIBWSwS3ENUp+i0O02PGX3Zv2wnihWJC1WDVGvG7mTHuf8b57uAaITj94d6tRPDH+sUEtXdRQQ==}
+  '@typescript-eslint/tsconfig-utils@8.74.0':
+    resolution: {integrity: sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/type-utils@8.74.0':
+    resolution: {integrity: sha512-CV3Y3la8l3F9ANfxcfpgSSiQgJTe4IeLEoZV4O/gcW86Ugp8X6SKiQ0vm+QegXaRIbbDMokZZSF3A1CgiU/kPw==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/types@8.74.0':
+    resolution: {integrity: sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@typescript-eslint/typescript-estree@8.74.0':
+    resolution: {integrity: sha512-wL348k6l92DNG+kPP5rVpKwNBoz7a3xRZy3TPKc1uymQttd7u7gcMv3eENmcuh4CjC4mO3FTM0DYstFXMyDLuw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       '@typescript/native': npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev
@@ -1452,46 +1447,46 @@ packages:
       '@typescript/native':
         optional: true
 
-  '@typescript-eslint/utils@8.73.0':
-    resolution: {integrity: sha512-j2SVJJvVkXdUL0WcEzo4vEH1mO1vIi8KlVukcYA2MgMZvYN2LlZR4PmsW+GTSxSW24j6Q/EP7+MOifLtg5hmsA==}
+  '@typescript-eslint/utils@8.74.0':
+    resolution: {integrity: sha512-IpWXPxXXomzxyTcvjhZJexgdvtTR1TooLAPpuxzaGqQ8BHll1lf4Ysp/BTE/l0U5TJ+x1j7B4bEM8pLRrvY+XA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@typescript-eslint/visitor-keys@8.73.0':
-    resolution: {integrity: sha512-k4lsFVpRZICbltkIEEH4hZRkwXkqDF1GHBpClKQOHQY+RkoZAAuyc1ci3I6p+CB6v3U4jaHIUshc4RzzQXZWLg==}
+  '@typescript-eslint/visitor-keys@8.74.0':
+    resolution: {integrity: sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@vaadin/a11y-base@25.1.9':
-    resolution: {integrity: sha512-qGw+zqHpWAjn5TEyDpF56L9V+LT3bbkMu/xvzrIw93HmseKk4ALVqEokx4sSZlhcBEV0DMQAyMaM1lrEtFxEnQ==}
+  '@vaadin/a11y-base@25.3.7':
+    resolution: {integrity: sha512-4OiKk45RP+bF69pDqWacLitjlLEdt5DYp+0x2Jai0LIWr6Xto4p4iPsoBrRDSZHoYhAfkWNNYUpfrk+/LqInyg==}
 
-  '@vaadin/checkbox@25.1.9':
-    resolution: {integrity: sha512-SM21L03RTSdiZfW0Wo/0ydyAXeo/9PixL6ZUovMetMMZjTQo39yNUnsjVnKkn3BruKKjeKDr96N0827xIu/HYA==}
+  '@vaadin/checkbox@25.3.7':
+    resolution: {integrity: sha512-Ncl9HRp7chE0Mo8Va9RbSFKDC//c2HkN0ZpZH/a5hbA35N0HLW1jHIklMaUc0clo68n9mpKwludaDURJC6SftQ==}
 
-  '@vaadin/component-base@25.1.9':
-    resolution: {integrity: sha512-oh/rUhp0J0Ara3C66+ZPv9V8UOylB1Wy5ThOdy0bdmrB2gI0nCL4m3Dn26WKClQFyZsPpEMCskp3LZcUG3Eavg==}
+  '@vaadin/component-base@25.3.7':
+    resolution: {integrity: sha512-WME8lwUv6jKQIQlZhPu3TGw1GhyKtIk76JdcBHULT8QZtRKv/eY/kWOAcNF1+b+U6FCWvya2JMk2oQbhQudCGg==}
 
-  '@vaadin/field-base@25.1.9':
-    resolution: {integrity: sha512-XOkahGBz3+QBfXFQAMPFQVAk0IYuYv8jhoqcsTztIbQTrkZ4kJ3ivXnniqwvvpkoD9ch4jP8rdYhSCnMXxWzwQ==}
+  '@vaadin/field-base@25.3.7':
+    resolution: {integrity: sha512-cBAA0UYnpePtgP2pg2Es29iSjZiLMDq4cBJQ/awyqt5stU+PM5RjDt52yvy7zy90ibV/oVUahx9PXL2qf4i52w==}
 
-  '@vaadin/grid@25.1.9':
-    resolution: {integrity: sha512-cN5m8TU4sKb8am7PazPQAPs2H8nf4c6xM0RKrLo6e/CjNLI44CBsdXR53B8agFYGGc8kWlwKa8ol3/BuD5N/lQ==}
+  '@vaadin/grid@25.3.7':
+    resolution: {integrity: sha512-uMjsffNW9hM4IAB2XkFZrj0ka5D2VyVYF2aOAih30S/0W99qZ2YhO24ImGPXKB7uARKf0qj+oI00eOMSkfprKw==}
 
-  '@vaadin/input-container@25.1.9':
-    resolution: {integrity: sha512-K4Ng+JOiVOIsGcXUXqr17HuBZt/K5b4GF9MkbYZCVXJyW4HprTBvDEV8auiPoBiBYGo9HVDTHBwcIstW/X3DpQ==}
+  '@vaadin/input-container@25.3.7':
+    resolution: {integrity: sha512-2go6VoM92daXZqUh8h3WGZUgloMiqIQVgRM/B/5VW+Ad4hlqM+Jzau8luOL3qxTd5teGV3u85Rvkn6bU1mGyZQ==}
 
-  '@vaadin/lit-renderer@25.1.9':
-    resolution: {integrity: sha512-vGIomDs9nMp5gEQ/ZV1rt0ML88kgU/1iKJ6WUVIP211awpGq89K2Fx1pAYD50uQT9SV/7CTE03HcrZTDs+5Drw==}
+  '@vaadin/lit-renderer@25.3.7':
+    resolution: {integrity: sha512-5xJbMAVPmQwFbTuf5EFPNL5Lu/f7BxKUpynbUJwQ82rkT4sxz4DUyNJUL3cmDCyG5R0ZMrzLe70i3v5bnIH11g==}
 
-  '@vaadin/text-field@25.1.9':
-    resolution: {integrity: sha512-vB2Mi4DmGQxFVNI374LPtcqJLNJdGngujiAolBiR2Jwf2NfTV65sB7PkTLNG8NuroW0wZN48s3+eg7+SIPztOQ==}
+  '@vaadin/text-field@25.3.7':
+    resolution: {integrity: sha512-tZpB+jj5m01PyH5PSpvrhi1ytwFQAVmB7etr3huAyIzCjcy1OYZWUZHjinIC6COxVP4Hi8crI2yCPVmccQpVnQ==}
 
   '@vaadin/vaadin-development-mode-detector@2.0.7':
     resolution: {integrity: sha512-9FhVhr0ynSR3X2ao+vaIEttcNU5XfzCbxtmYOV8uIRnUCtNgbvMOIcyGBvntsX9I5kvIP2dV3cFAOG9SILJzEA==}
 
-  '@vaadin/vaadin-themable-mixin@25.1.9':
-    resolution: {integrity: sha512-irr0rOMZfSdLwZlLtWNghaV2OCxyVixuVcWR8nUmVI9TR9Ur3g4WMzbKZ+7C5qfBHy1mrZ3C3GGA/wi30W5vNA==}
+  '@vaadin/vaadin-themable-mixin@25.3.7':
+    resolution: {integrity: sha512-a2PzDjQfYtsRd8LKjCWKydcBfnZUOabf54r6FwuFZYWgRrRk72juqX8SvD13nMVaiea4zmJworVaBNc3/bkC+g==}
 
   '@vaadin/vaadin-usage-statistics@2.1.3':
     resolution: {integrity: sha512-8r4TNknD7OJQADe3VygeofFR7UNAXZ2/jjBFP5dgI8+2uMfnuGYgbuHivasKr9WSQ64sPej6m8rDoM1uSllXjQ==}
@@ -1527,8 +1522,8 @@ packages:
   '@vitest/spy@5.1.1':
     resolution: {integrity: sha512-6K8C6alQG1/Yc8/ZI22iJS7JEsxPdVzqtqDq+/xM4Z0mGVykemMVjLhqMy/q6/IHYG3kKD8hKSwRen/ZdyI9vQ==}
 
-  '@zip.js/zip.js@2.8.34':
-    resolution: {integrity: sha512-+6a3lyqq69rpseLbvDPiVIWsZ/HdTGAAD6afFtug6ECPDGttb2dHnPC6cJgdPofYkzL9OvXizegq+DQVfL2rnA==}
+  '@zip.js/zip.js@2.23.0':
+    resolution: {integrity: sha512-K5obAqfrO7zhycnCupM9aaoZ9kx0SA0kv7+Z2oOUsdpWquv4s/Z4zyD7AdTqxrK3pgPM+ozaUi8kdRQbCWaIrQ==}
     engines: {bun: '>=0.7.0', deno: '>=1.0.0', node: '>=18.0.0'}
 
   abstract-logging@2.0.1:
@@ -1672,6 +1667,10 @@ packages:
   cookie@2.0.2:
     resolution: {integrity: sha512-SL0cVuEdETEp7pN0FuZb01toc3vnODEfVUCooxG1SJN0yIirh7JMb9X9bvfCFf0vzzbT68RdbKDHYTiWy7a7iw==}
     engines: {node: '>=22'}
+
+  countries-and-timezones@3.11.0:
+    resolution: {integrity: sha512-amqnHZJyuaFol6Z9gmyDb/D5cS6OSZUMfT6Ovj2HMmEBykHfwfA6dih59rulQ2kWynW7XeCAOzJr60hWL64Anw==}
+    engines: {node: '>=8.x', npm: '>=5.x'}
 
   cross-spawn@7.0.6:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
@@ -1991,6 +1990,9 @@ packages:
 
   es-toolkit@1.50.0:
     resolution: {integrity: sha512-OyZKhUVvEep9ITEiwHn8GKnMRQIVqoSIX7WnRbkWgJkllCujilqP2rD0u979tkl8wqyc8ICwlc1UBVv/Sl1G6w==}
+
+  es-toolkit@1.53.2:
+    resolution: {integrity: sha512-iUqZ+NlwH4jUgRmXZUxFBsV/9762TQEa1O4IXLFBmDEjVHScBytKuseX23I0+v9ShZ5MYxEx6WKNzm6IPnex8g==}
 
   esbuild@0.18.20:
     resolution: {integrity: sha512-ceqxoedUrcayh7Y7ZX6NdbbDzGROiyVBgC4PriJThBKSVPWnnFHZAkfI1lJT8QFkOwH4qOS2SJkS4wvpGl8BpA==}
@@ -2400,9 +2402,6 @@ packages:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
     engines: {node: '>=10'}
 
-  lodash-es@4.18.1:
-    resolution: {integrity: sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==}
-
   lru-cache@11.5.3:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
@@ -2421,8 +2420,8 @@ packages:
   magic-string@1.4.5:
     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
 
-  marked@18.0.7:
-    resolution: {integrity: sha512-iDVQ5ldaiKXn6b2JroX5kgRfmwgqolW7NpaEzTl1k/2Zh1njIEN9yniyLV/mOvWwtsE8OGgkjsCYvijuPk1dtA==}
+  marked@18.1.3:
+    resolution: {integrity: sha512-9ChMH8EVVgjgID49nsL6IWxWk5c6GtAsq/xw7U1ggkjkU5AGuv68oLTVlFRtvcUYZtpbNyjyvGo3YDu0fGapiw==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -2751,9 +2750,25 @@ packages:
     resolution: {integrity: sha512-Stg6edJXC/6/xqGwSXwFokrUhChJ18amEjpKH89WrQQ0oVFDF+pUUcTpiwWhFUrE89Vf16FBOlwhaw+lescxMQ==}
     engines: {node: '>=20'}
 
-  timezone-groups@0.10.4:
-    resolution: {integrity: sha512-AnkJYrbb7uPkDCEqGeVJiawZNiwVlSkkeX4jZg1gTEguClhyX+/Ezn07KB6DT29tG3UN418ldmS/W6KqGOTDjg==}
-    engines: {node: '>=18.12.0'}
+  timezone-groups@1.0.1:
+    resolution: {integrity: sha512-HKkJTup0GzYQfP5+dFv1GEhxgG/TMTzGHzbNs/jYJFDQRvD/xPdtVhTzkLXkkB9p0dVTWzJxw6EZTTSidi392g==}
+    peerDependencies:
+      date-fns: ^4.0.0
+      date-fns-tz: ^3.0.0
+      dayjs: ^1.11.0
+      luxon: ^3.0.0
+      moment-timezone: ^0.6.0
+    peerDependenciesMeta:
+      date-fns:
+        optional: true
+      date-fns-tz:
+        optional: true
+      dayjs:
+        optional: true
+      luxon:
+        optional: true
+      moment-timezone:
+        optional: true
 
   tiny-inflate@1.0.3:
     resolution: {integrity: sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw==}
@@ -2818,8 +2833,8 @@ packages:
     resolution: {integrity: sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==}
     engines: {node: '>=16'}
 
-  typescript-eslint@8.73.0:
-    resolution: {integrity: sha512-+EnKy9rkYPun4l+kG2bDuYWQ6y1tGVgdR/tY1U9AC6h21CjEwOoc7gsjwe0FXB8uWFzk4QiCFbuRWgX758PiAg==}
+  typescript-eslint@8.74.0:
+    resolution: {integrity: sha512-OsWQlsedt1ZpZXfZZMNK3m4SoQONFFcy4h/uRznsCeRfVuEic3gh4KGUs2pJJ5o0Jj0Jr7keUHQGN1Ns9aDw7Q==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
@@ -3009,7 +3024,7 @@ packages:
 
 snapshots:
 
-  '@amcharts/amcharts5@5.18.0':
+  '@amcharts/amcharts5@5.20.8':
     dependencies:
       '@types/d3': 7.4.3
       '@types/d3-chord': 3.0.6
@@ -3037,80 +3052,86 @@ snapshots:
       svg-arc-to-cubic-bezier: 3.2.0
       tslib: 2.8.1
 
-  '@arcgis/common-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+  '@arcgis/common-components@5.2.9(@arcgis/core@5.2.9)(@esri/calcite-components@5.2.1(luxon@3.7.2))':
     dependencies:
-      '@arcgis/core': 5.1.27
-      '@arcgis/lumina': 5.1.27(lit@3.3.3)
-      '@arcgis/toolkit': 5.1.27
-      '@esri/arcgis-html-sanitizer': 4.1.0
-      '@esri/calcite-components': 5.1.2
+      '@arcgis/core': 5.2.9
+      '@arcgis/lumina': 5.2.9(lit@3.3.3)
+      '@arcgis/lumina-toolkit': 5.2.9(@arcgis/core@5.2.9)(@arcgis/lumina@5.2.9(lit@3.3.3))
+      '@arcgis/toolkit': 5.2.9
+      '@esri/arcgis-html-sanitizer': 4.2.0
+      '@esri/calcite-components': 5.2.1(luxon@3.7.2)
       '@lit/task': 1.0.3
       lit: 3.3.3
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@lit/context'
 
-  '@arcgis/core@5.1.27':
+  '@arcgis/core@5.2.9':
     dependencies:
-      '@amcharts/amcharts5': 5.18.0
-      '@arcgis/toolkit': 5.1.15
-      '@esri/arcgis-html-sanitizer': 4.1.0
-      '@esri/calcite-components': 5.1.2
-      '@vaadin/grid': 25.1.9
-      '@zip.js/zip.js': 2.8.34
+      '@amcharts/amcharts5': 5.20.8
+      '@arcgis/toolkit': 5.2.9
+      '@esri/arcgis-html-sanitizer': 4.2.0
+      '@esri/calcite-components': 5.2.1(luxon@3.7.2)
+      '@vaadin/grid': 25.3.7
+      '@zip.js/zip.js': 2.23.0
       luxon: 3.7.2
-      marked: 18.0.7
+      marked: 18.1.3
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@lit/context'
+      - date-fns
+      - date-fns-tz
+      - dayjs
+      - moment-timezone
 
-  '@arcgis/lumina@5.1.15(lit@3.3.3)':
+  '@arcgis/lumina-toolkit@5.2.9(@arcgis/core@5.2.9)(@arcgis/lumina@5.2.9(lit@3.3.3))':
     dependencies:
-      '@arcgis/toolkit': 5.1.15
+      '@arcgis/core': 5.2.9
+      '@arcgis/lumina': 5.2.9(lit@3.3.3)
+      tslib: 2.8.1
+
+  '@arcgis/lumina@5.2.9(lit@3.3.3)':
+    dependencies:
+      '@arcgis/toolkit': 5.2.9
       csstype: 3.2.3
       lit: 3.3.3
       tslib: 2.8.1
 
-  '@arcgis/lumina@5.1.27(lit@3.3.3)':
+  '@arcgis/map-components-react@5.2.9(@arcgis/core@5.2.9)(@types/react@19.3.1)(luxon@3.7.2)(react@19.3.1)':
     dependencies:
-      '@arcgis/toolkit': 5.1.27
-      csstype: 3.2.3
-      lit: 3.3.3
-      tslib: 2.8.1
-
-  '@arcgis/map-components-react@5.1.27(@arcgis/core@5.1.27)(@types/react@19.3.0)(react@19.3.1)':
-    dependencies:
-      '@arcgis/core': 5.1.27
-      '@arcgis/lumina': 5.1.27(lit@3.3.3)
-      '@arcgis/map-components': 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
-      '@esri/calcite-components': 5.1.2
-      '@lit/react': 1.0.8(@types/react@19.3.0)
+      '@arcgis/core': 5.2.9
+      '@arcgis/lumina': 5.2.9(lit@3.3.3)
+      '@arcgis/map-components': 5.2.9(@arcgis/core@5.2.9)(@esri/calcite-components@5.2.1(luxon@3.7.2))
+      '@esri/calcite-components': 5.2.1(luxon@3.7.2)
+      '@lit/react': 1.0.8(@types/react@19.3.1)
       lit: 3.3.3
       react: 19.3.1
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@lit/context'
       - '@types/react'
+      - date-fns
+      - date-fns-tz
+      - dayjs
+      - luxon
+      - moment-timezone
 
-  '@arcgis/map-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+  '@arcgis/map-components@5.2.9(@arcgis/core@5.2.9)(@esri/calcite-components@5.2.1(luxon@3.7.2))':
     dependencies:
-      '@amcharts/amcharts5': 5.18.0
-      '@arcgis/common-components': 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
-      '@arcgis/core': 5.1.27
-      '@arcgis/lumina': 5.1.27(lit@3.3.3)
-      '@arcgis/toolkit': 5.1.27
-      '@esri/calcite-components': 5.1.2
+      '@amcharts/amcharts5': 5.20.8
+      '@arcgis/common-components': 5.2.9(@arcgis/core@5.2.9)(@esri/calcite-components@5.2.1(luxon@3.7.2))
+      '@arcgis/core': 5.2.9
+      '@arcgis/lumina': 5.2.9(lit@3.3.3)
+      '@arcgis/lumina-toolkit': 5.2.9(@arcgis/core@5.2.9)(@arcgis/lumina@5.2.9(lit@3.3.3))
+      '@arcgis/toolkit': 5.2.9
+      '@esri/calcite-components': 5.2.1(luxon@3.7.2)
+      es-toolkit: 1.53.2
       lit: 3.3.3
-      lodash-es: 4.18.1
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@lit/context'
 
-  '@arcgis/toolkit@5.1.15':
-    dependencies:
-      tslib: 2.8.1
-
-  '@arcgis/toolkit@5.1.27':
+  '@arcgis/toolkit@5.2.9':
     dependencies:
       tslib: 2.8.1
 
@@ -3512,17 +3533,19 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@esri/arcgis-html-sanitizer@4.1.0':
+  '@esri/arcgis-html-sanitizer@4.2.0':
     dependencies:
       xss: 1.0.13
 
-  '@esri/calcite-components@5.1.2':
+  '@esri/calcite-components@5.2.1(luxon@3.7.2)':
     dependencies:
-      '@arcgis/lumina': 5.1.15(lit@3.3.3)
-      '@arcgis/toolkit': 5.1.15
-      '@esri/calcite-ui-icons': 4.5.0
+      '@arcgis/lumina': 5.2.9(lit@3.3.3)
+      '@arcgis/toolkit': 5.2.9
+      '@esri/calcite-design-tokens': 4.2.0
+      '@esri/calcite-ui-icons': 4.6.0
       '@floating-ui/dom': 1.8.0
       '@floating-ui/utils': 0.2.12
+      '@interactjs/types': 1.10.28
       '@types/sortablejs': 1.15.9
       color: 5.0.3
       composed-offset-position: 0.0.6(@floating-ui/utils@0.2.12)
@@ -3531,12 +3554,20 @@ snapshots:
       interactjs: 1.10.28
       lit: 3.3.3
       sortablejs: 1.15.7
-      timezone-groups: 0.10.4
+      tabbable: 6.5.0
+      timezone-groups: 1.0.1(luxon@3.7.2)
       type-fest: 4.41.0
     transitivePeerDependencies:
       - '@lit/context'
+      - date-fns
+      - date-fns-tz
+      - dayjs
+      - luxon
+      - moment-timezone
 
-  '@esri/calcite-ui-icons@4.5.0': {}
+  '@esri/calcite-design-tokens@4.2.0': {}
+
+  '@esri/calcite-ui-icons@4.6.0': {}
 
   '@exodus/bytes@1.16.0(@noble/hashes@1.8.0)':
     optionalDependencies:
@@ -3667,9 +3698,9 @@ snapshots:
 
   '@lit-labs/ssr-dom-shim@1.6.0': {}
 
-  '@lit/react@1.0.8(@types/react@19.3.0)':
+  '@lit/react@1.0.8(@types/react@19.3.1)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.1
 
   '@lit/reactive-element@2.1.2':
     dependencies:
@@ -3756,14 +3787,14 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@tanstack/query-core@5.108.2': {}
+  '@tanstack/query-core@5.108.4': {}
 
-  '@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1)':
+  '@tanstack/react-query@5.108.4(@types/react@19.3.1)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.2
+      '@tanstack/query-core': 5.108.4
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.1
 
   '@testing-library/dom@10.4.2':
     dependencies:
@@ -3776,15 +3807,15 @@ snapshots:
       picocolors: 1.1.1
       pretty-format: 27.5.1
 
-  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.1))(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.15
       '@testing-library/dom': 10.4.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.0
-      '@types/react-dom': 19.3.0(@types/react@19.3.0)
+      '@types/react': 19.3.1
+      '@types/react-dom': 19.3.0(@types/react@19.3.1)
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
@@ -3935,23 +3966,23 @@ snapshots:
 
   '@types/json-schema@7.0.15': {}
 
-  '@types/node@26.6.6':
+  '@types/node@26.6.7':
     dependencies:
       undici-types: 8.9.0
 
   '@types/pg@8.23.1':
     dependencies:
-      '@types/node': 26.6.6
+      '@types/node': 26.6.7
       pg-protocol: 1.16.1
       pg-types: 2.2.0
 
   '@types/polylabel@1.1.3': {}
 
-  '@types/react-dom@19.3.0(@types/react@19.3.0)':
+  '@types/react-dom@19.3.0(@types/react@19.3.1)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.1
 
-  '@types/react@19.3.0':
+  '@types/react@19.3.1':
     dependencies:
       csstype: 3.2.3
 
@@ -3961,14 +3992,14 @@ snapshots:
 
   '@types/trusted-types@2.0.7': {}
 
-  '@typescript-eslint/eslint-plugin@8.73.0(@typescript-eslint/parser@8.73.0(eslint@10.15.0)(typescript@6.0.3))(eslint@10.15.0)(typescript@6.0.3)':
+  '@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(eslint@10.15.0)(typescript@6.0.3))(eslint@10.15.0)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.3
-      '@typescript-eslint/parser': 8.73.0(eslint@10.15.0)(typescript@6.0.3)
-      '@typescript-eslint/scope-manager': 8.73.0
-      '@typescript-eslint/type-utils': 8.73.0(eslint@10.15.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.73.0(eslint@10.15.0)(typescript@6.0.3)
-      '@typescript-eslint/visitor-keys': 8.73.0
+      '@typescript-eslint/parser': 8.74.0(eslint@10.15.0)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.74.0
+      '@typescript-eslint/type-utils': 8.74.0(eslint@10.15.0)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.74.0(eslint@10.15.0)(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.74.0
       eslint: 10.15.0
       ignore: 7.0.16
       natural-compare: 1.4.0
@@ -3978,12 +4009,12 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/parser@8.73.0(eslint@10.15.0)(typescript@6.0.3)':
+  '@typescript-eslint/parser@8.74.0(eslint@10.15.0)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/scope-manager': 8.73.0
-      '@typescript-eslint/types': 8.73.0
-      '@typescript-eslint/typescript-estree': 8.73.0(typescript@6.0.3)
-      '@typescript-eslint/visitor-keys': 8.73.0
+      '@typescript-eslint/scope-manager': 8.74.0
+      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/typescript-estree': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.74.0
       debug: 4.4.3
       eslint: 10.15.0
       typescript: 6.0.3
@@ -3991,29 +4022,29 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/project-service@8.73.0(typescript@6.0.3)':
+  '@typescript-eslint/project-service@8.74.0(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.73.0(typescript@6.0.3)
-      '@typescript-eslint/types': 8.73.0
+      '@typescript-eslint/tsconfig-utils': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.74.0
       debug: 4.4.3
       typescript: 6.0.3
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/scope-manager@8.73.0':
+  '@typescript-eslint/scope-manager@8.74.0':
     dependencies:
-      '@typescript-eslint/types': 8.73.0
-      '@typescript-eslint/visitor-keys': 8.73.0
+      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/visitor-keys': 8.74.0
 
-  '@typescript-eslint/tsconfig-utils@8.73.0(typescript@6.0.3)':
+  '@typescript-eslint/tsconfig-utils@8.74.0(typescript@6.0.3)':
     dependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/type-utils@8.73.0(eslint@10.15.0)(typescript@6.0.3)':
+  '@typescript-eslint/type-utils@8.74.0(eslint@10.15.0)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/types': 8.73.0
-      '@typescript-eslint/typescript-estree': 8.73.0(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.73.0(eslint@10.15.0)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/typescript-estree': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.74.0(eslint@10.15.0)(typescript@6.0.3)
       debug: 4.4.3
       eslint: 10.15.0
       ts-api-utils: 2.5.0(typescript@6.0.3)
@@ -4022,14 +4053,14 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/types@8.73.0': {}
+  '@typescript-eslint/types@8.74.0': {}
 
-  '@typescript-eslint/typescript-estree@8.73.0(typescript@6.0.3)':
+  '@typescript-eslint/typescript-estree@8.74.0(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/project-service': 8.73.0(typescript@6.0.3)
-      '@typescript-eslint/tsconfig-utils': 8.73.0(typescript@6.0.3)
-      '@typescript-eslint/types': 8.73.0
-      '@typescript-eslint/visitor-keys': 8.73.0
+      '@typescript-eslint/project-service': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/tsconfig-utils': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/visitor-keys': 8.74.0
       debug: 4.4.3
       minimatch: 11.0.9
       semver: 7.8.6
@@ -4039,121 +4070,112 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.73.0(eslint@10.15.0)(typescript@6.0.3)':
+  '@typescript-eslint/utils@8.74.0(eslint@10.15.0)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.15.0)
-      '@typescript-eslint/scope-manager': 8.73.0
-      '@typescript-eslint/types': 8.73.0
-      '@typescript-eslint/typescript-estree': 8.73.0(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.74.0
+      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/typescript-estree': 8.74.0(typescript@6.0.3)
       eslint: 10.15.0
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/visitor-keys@8.73.0':
+  '@typescript-eslint/visitor-keys@8.74.0':
     dependencies:
-      '@typescript-eslint/types': 8.73.0
+      '@typescript-eslint/types': 8.74.0
       eslint-visitor-keys: 5.0.1
 
-  '@vaadin/a11y-base@25.1.9':
+  '@vaadin/a11y-base@25.3.7':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/component-base': 25.3.7
       lit: 3.3.3
 
-  '@vaadin/checkbox@25.1.9':
+  '@vaadin/checkbox@25.3.7':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.1.9
-      '@vaadin/component-base': 25.1.9
-      '@vaadin/field-base': 25.1.9
-      '@vaadin/vaadin-themable-mixin': 25.1.9
+      '@vaadin/a11y-base': 25.3.7
+      '@vaadin/component-base': 25.3.7
+      '@vaadin/field-base': 25.3.7
+      '@vaadin/vaadin-themable-mixin': 25.3.7
       lit: 3.3.3
 
-  '@vaadin/component-base@25.1.9':
+  '@vaadin/component-base@25.3.7':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
       '@vaadin/vaadin-development-mode-detector': 2.0.7
       '@vaadin/vaadin-usage-statistics': 2.1.3
       lit: 3.3.3
 
-  '@vaadin/field-base@25.1.9':
+  '@vaadin/field-base@25.3.7':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.1.9
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/a11y-base': 25.3.7
+      '@vaadin/component-base': 25.3.7
       lit: 3.3.3
 
-  '@vaadin/grid@25.1.9':
+  '@vaadin/grid@25.3.7':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.1.9
-      '@vaadin/checkbox': 25.1.9
-      '@vaadin/component-base': 25.1.9
-      '@vaadin/lit-renderer': 25.1.9
-      '@vaadin/text-field': 25.1.9
-      '@vaadin/vaadin-themable-mixin': 25.1.9
+      '@vaadin/a11y-base': 25.3.7
+      '@vaadin/checkbox': 25.3.7
+      '@vaadin/component-base': 25.3.7
+      '@vaadin/lit-renderer': 25.3.7
+      '@vaadin/text-field': 25.3.7
+      '@vaadin/vaadin-themable-mixin': 25.3.7
       lit: 3.3.3
 
-  '@vaadin/input-container@25.1.9':
+  '@vaadin/input-container@25.3.7':
     dependencies:
-      '@vaadin/component-base': 25.1.9
-      '@vaadin/vaadin-themable-mixin': 25.1.9
+      '@vaadin/component-base': 25.3.7
+      '@vaadin/vaadin-themable-mixin': 25.3.7
       lit: 3.3.3
 
-  '@vaadin/lit-renderer@25.1.9':
+  '@vaadin/lit-renderer@25.3.7':
     dependencies:
       lit: 3.3.3
 
-  '@vaadin/text-field@25.1.9':
+  '@vaadin/text-field@25.3.7':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.1.9
-      '@vaadin/component-base': 25.1.9
-      '@vaadin/field-base': 25.1.9
-      '@vaadin/input-container': 25.1.9
-      '@vaadin/vaadin-themable-mixin': 25.1.9
+      '@vaadin/a11y-base': 25.3.7
+      '@vaadin/component-base': 25.3.7
+      '@vaadin/field-base': 25.3.7
+      '@vaadin/input-container': 25.3.7
+      '@vaadin/vaadin-themable-mixin': 25.3.7
       lit: 3.3.3
 
   '@vaadin/vaadin-development-mode-detector@2.0.7': {}
 
-  '@vaadin/vaadin-themable-mixin@25.1.9':
+  '@vaadin/vaadin-themable-mixin@25.3.7':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/component-base': 25.3.7
       lit: 3.3.3
 
   '@vaadin/vaadin-usage-statistics@2.1.3':
     dependencies:
       '@vaadin/vaadin-development-mode-detector': 2.0.7
 
-  '@vitejs/plugin-react@6.3.0(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.0(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
 
-  '@vitest/mocker@5.1.1(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.1(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.1
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
-
-  '@vitest/mocker@5.1.1(vite@8.3.8)':
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@vitest/spy': 5.1.1
-      estree-walker: 3.0.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      vite: 8.3.8
+      vite: 8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
 
   '@vitest/spy@5.1.1': {}
 
-  '@zip.js/zip.js@2.8.34': {}
+  '@zip.js/zip.js@2.23.0': {}
 
   abstract-logging@2.0.1: {}
 
@@ -4278,6 +4300,8 @@ snapshots:
   convert-source-map@2.0.0: {}
 
   cookie@2.0.2: {}
+
+  countries-and-timezones@3.11.0: {}
 
   cross-spawn@7.0.6:
     dependencies:
@@ -4526,6 +4550,8 @@ snapshots:
   es-module-lexer@2.3.2: {}
 
   es-toolkit@1.50.0: {}
+
+  es-toolkit@1.53.2: {}
 
   esbuild@0.18.20:
     optionalDependencies:
@@ -5032,8 +5058,6 @@ snapshots:
     dependencies:
       p-locate: 5.0.0
 
-  lodash-es@4.18.1: {}
-
   lru-cache@11.5.3: {}
 
   lru-cache@5.1.1:
@@ -5048,7 +5072,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  marked@18.0.7: {}
+  marked@18.1.3: {}
 
   markerjs2@2.32.7: {}
 
@@ -5343,7 +5367,11 @@ snapshots:
     dependencies:
       real-require: 1.0.0
 
-  timezone-groups@0.10.4: {}
+  timezone-groups@1.0.1(luxon@3.7.2):
+    dependencies:
+      countries-and-timezones: 3.11.0
+    optionalDependencies:
+      luxon: 3.7.2
 
   tiny-inflate@1.0.3: {}
 
@@ -5394,12 +5422,12 @@ snapshots:
 
   type-fest@4.41.0: {}
 
-  typescript-eslint@8.73.0(eslint@10.15.0)(typescript@6.0.3):
+  typescript-eslint@8.74.0(eslint@10.15.0)(typescript@6.0.3):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.73.0(@typescript-eslint/parser@8.73.0(eslint@10.15.0)(typescript@6.0.3))(eslint@10.15.0)(typescript@6.0.3)
-      '@typescript-eslint/parser': 8.73.0(eslint@10.15.0)(typescript@6.0.3)
-      '@typescript-eslint/typescript-estree': 8.73.0(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.73.0(eslint@10.15.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.74.0(@typescript-eslint/parser@8.74.0(eslint@10.15.0)(typescript@6.0.3))(eslint@10.15.0)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.74.0(eslint@10.15.0)(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.74.0(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.74.0(eslint@10.15.0)(typescript@6.0.3)
       eslint: 10.15.0
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -5432,7 +5460,7 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  vite@8.3.8:
+  vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -5440,26 +5468,16 @@ snapshots:
       rolldown: 1.2.19
       tinyglobby: 0.2.17
     optionalDependencies:
-      fsevents: 2.3.3
-
-  vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1):
-    dependencies:
-      lightningcss: 1.33.0
-      picomatch: 4.0.7
-      postcss: 8.5.33
-      rolldown: 1.2.19
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 26.6.6
+      '@types/node': 26.6.7
       esbuild: 0.28.2
       fsevents: 2.3.3
       tsx: 4.23.15
       yaml: 2.9.1
 
-  vitest@5.1.1(@types/node@26.6.6)(jsdom@31.0.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@5.1.1(@types/node@26.6.7)(jsdom@31.0.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.1(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.1(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -5470,51 +5488,11 @@ snapshots:
       tinybench: 6.2.4
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 26.6.6
+      '@types/node': 26.6.7
       jsdom: 31.0.1(@noble/hashes@1.8.0)
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.1(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.4
-      tinyexec: 1.3.1
-      tinyglobby: 0.2.17
-      vite: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@types/node': 26.6.6
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.1(vite@8.3.8):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.1(vite@8.3.8)
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.4
-      tinyexec: 1.3.1
-      tinyglobby: 0.2.17
-      vite: 8.3.8
-      why-is-node-running: 3.2.1
     transitivePeerDependencies:
       - msw
 
