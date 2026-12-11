@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@configurable-map/config-schema": "workspace:*",
-    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger": "^9.9.6",
     "@fastify/swagger-ui": "^6.1.5",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
@@ -28,11 +28,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
     "openapi-types": "^12.1.3",
     "typescript": "catalog:",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }
