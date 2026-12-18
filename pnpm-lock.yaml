@@ -250,7 +250,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.1
-        version: 5.1.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.1(@types/node@26.6.6)(jsdom@31.0.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   apps/web:
     dependencies:
@@ -315,7 +315,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.1
-        version: 5.1.1(vite@8.3.8)
+        version: 5.1.1(@types/node@26.6.6)(jsdom@31.0.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
 packages:
 
@@ -1469,8 +1469,8 @@ packages:
   '@vaadin/checkbox@25.1.9':
     resolution: {integrity: sha512-SM21L03RTSdiZfW0Wo/0ydyAXeo/9PixL6ZUovMetMMZjTQo39yNUnsjVnKkn3BruKKjeKDr96N0827xIu/HYA==}
 
-  '@vaadin/component-base@25.1.9':
-    resolution: {integrity: sha512-oh/rUhp0J0Ara3C66+ZPv9V8UOylB1Wy5ThOdy0bdmrB2gI0nCL4m3Dn26WKClQFyZsPpEMCskp3LZcUG3Eavg==}
+  '@vaadin/component-base@25.1.15':
+    resolution: {integrity: sha512-4AjTTaHkuDNx9MCjqU2HGLnOenUSCAnvO1jpEqoRtLARayXFrdSqbTm80RB4m7C1QuVIKB2xb4KUGgx5fExQvw==}
 
   '@vaadin/field-base@25.1.9':
     resolution: {integrity: sha512-XOkahGBz3+QBfXFQAMPFQVAk0IYuYv8jhoqcsTztIbQTrkZ4kJ3ivXnniqwvvpkoD9ch4jP8rdYhSCnMXxWzwQ==}
@@ -4059,19 +4059,19 @@ snapshots:
   '@vaadin/a11y-base@25.1.9':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/component-base': 25.1.15
       lit: 3.3.3
 
   '@vaadin/checkbox@25.1.9':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
       '@vaadin/a11y-base': 25.1.9
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/component-base': 25.1.15
       '@vaadin/field-base': 25.1.9
       '@vaadin/vaadin-themable-mixin': 25.1.9
       lit: 3.3.3
 
-  '@vaadin/component-base@25.1.9':
+  '@vaadin/component-base@25.1.15':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
       '@vaadin/vaadin-development-mode-detector': 2.0.7
@@ -4082,7 +4082,7 @@ snapshots:
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
       '@vaadin/a11y-base': 25.1.9
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/component-base': 25.1.15
       lit: 3.3.3
 
   '@vaadin/grid@25.1.9':
@@ -4090,7 +4090,7 @@ snapshots:
       '@open-wc/dedupe-mixin': 1.4.0
       '@vaadin/a11y-base': 25.1.9
       '@vaadin/checkbox': 25.1.9
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/component-base': 25.1.15
       '@vaadin/lit-renderer': 25.1.9
       '@vaadin/text-field': 25.1.9
       '@vaadin/vaadin-themable-mixin': 25.1.9
@@ -4098,7 +4098,7 @@ snapshots:
 
   '@vaadin/input-container@25.1.9':
     dependencies:
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/component-base': 25.1.15
       '@vaadin/vaadin-themable-mixin': 25.1.9
       lit: 3.3.3
 
@@ -4110,7 +4110,7 @@ snapshots:
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
       '@vaadin/a11y-base': 25.1.9
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/component-base': 25.1.15
       '@vaadin/field-base': 25.1.9
       '@vaadin/input-container': 25.1.9
       '@vaadin/vaadin-themable-mixin': 25.1.9
@@ -4121,7 +4121,7 @@ snapshots:
   '@vaadin/vaadin-themable-mixin@25.1.9':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/component-base': 25.1.9
+      '@vaadin/component-base': 25.1.15
       lit: 3.3.3
 
   '@vaadin/vaadin-usage-statistics@2.1.3':
@@ -4141,15 +4141,6 @@ snapshots:
       magic-string: 1.4.5
     optionalDependencies:
       vite: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
-
-  '@vitest/mocker@5.1.1(vite@8.3.8)':
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@vitest/spy': 5.1.1
-      estree-walker: 3.0.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      vite: 8.3.8
 
   '@vitest/spy@5.1.1': {}
 
@@ -5432,16 +5423,6 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  vite@8.3.8:
-    dependencies:
-      lightningcss: 1.33.0
-      picomatch: 4.0.7
-      postcss: 8.5.33
-      rolldown: 1.2.19
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      fsevents: 2.3.3
-
   vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
@@ -5475,46 +5456,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.6
       jsdom: 31.0.1(@noble/hashes@1.8.0)
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.1(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.4
-      tinyexec: 1.3.1
-      tinyglobby: 0.2.17
-      vite: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@types/node': 26.6.6
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.1(vite@8.3.8):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.1(vite@8.3.8)
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.4
-      tinyexec: 1.3.1
-      tinyglobby: 0.2.17
-      vite: 8.3.8
-      why-is-node-running: 3.2.1
     transitivePeerDependencies:
       - msw
 
